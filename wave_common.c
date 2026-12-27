@@ -1886,10 +1886,28 @@ void add_circular_wave_mod(double factor, double x, double y, double phi[NX*NY],
         {
             ij_to_xy(i, j, xy);
             dist2 = (xy[0]-x)*(xy[0]-x) + (xy[1]-y)*(xy[1]-y);
-            if ((xy_in[i*NY+j])||(TWOSPEEDS)) 
+            if ((xy_in[i*NY+j] == 1)||(TWOSPEEDS)) 
                 phi[i*NY+j] += INITIAL_AMP*factor*exp(-dist2/INITIAL_VARIANCE)*cos(-sqrt(dist2)/INITIAL_WAVELENGTH);
         }
 }
+
+// void add_circular_wave_mod_neumann(double factor, double x, double y, double phi[NX*NY], double psi[NX*NY], short int xy_in[NX*NY], t_neumann_bc neumann_bc[N_NEUMANN_POINTS])
+// /* add drop at (x,y) to the field with given prefactor */
+// {
+//     int i, j;
+//     double xy[2], dist2;
+// 
+//     #pragma omp parallel for private(i,j,xy,dist2)
+//     for (i=0; i<NX; i++)
+//         for (j=0; j<NY; j++)
+//         {
+//             ij_to_xy(i, j, xy);
+//             dist2 = (xy[0]-x)*(xy[0]-x) + (xy[1]-y)*(xy[1]-y);
+//             if ((xy_in[i*NY+j])||(TWOSPEEDS)) 
+//                 phi[i*NY+j] += INITIAL_AMP*factor*exp(-dist2/INITIAL_VARIANCE)*cos(-sqrt(dist2)/INITIAL_WAVELENGTH);
+//         }
+// }
+
 
 void init_wave_flat_mod(double phi[NX*NY], double psi[NX*NY], short int xy_in[NX*NY])
 /* initialise flat field - phi is wave height, psi is phi at time t-1 */

@@ -252,8 +252,9 @@ double type_hue(int type)
 
 void compute_particle_colors(t_particle particle, t_cluster cluster[NMAXCIRCLES], int plot, double rgb[3], double rgbx[3], double rgby[3], t_particle other_particle[NMAXCIRCLES])
 {
-    double ej, angle, hue, huex, huey, lum, x, y, ccluster, xg, yg, vx, vy, amoment, dist, density, dx, dy;
+    double ej, angle, hue, huex, huey, lum, x, y, ccluster, xg, yg, vx, vy, amoment, dist, density, dx, dy, rmin, rmax, xc, yc, r, x1, x2, y1, y2, area, area0, j11, j12, j22, det, tr, ninv, lplus, lminus;
     int i, k, p, q, cl, mol[2], mass[2];
+    t_voronoi_cell *cell;
     
     switch (plot) {
         case (P_KINETIC): 
@@ -527,7 +528,164 @@ void compute_particle_colors(t_particle particle, t_cluster cluster[NMAXCIRCLES]
             if (hue < ENERGY_HUE_MAX) hue = ENERGY_HUE_MAX;
             break;
         }
-        
+        case (P_VORONOI_N): 
+        {
+            cell = particle.vcell;
+            switch (cell->nvertices) {
+                case (6): 
+                {
+                    hue = 270.0;
+                    break;
+                }
+                case (7): 
+                {
+                    hue = 300.0;
+                    break;
+                }
+                case (8):
+                {
+                    hue = 330.0;
+                    break;
+                }
+                case (5):
+                {
+                    hue = 200.0;
+                    break;
+                }
+                case (4):
+                {
+                    hue = 150.0;
+                    break;
+                }
+                case (3):
+                {
+                    hue = 110.0;
+                    break;
+                }
+                default:
+                {
+                    if (cell->nvertices < 4) hue = 60.0;
+                    else hue = 350.0;
+                }
+            }
+            break;
+        }
+        case (P_VORONOI_AREA):
+        {
+            area0 = (XMAX - XMIN)*(YMAX - YMIN)/ncircles;
+            area = 0.0;
+            cell = particle.vcell;
+            xc = cell->psite->xc;
+            yc = cell->psite->yc;
+            if (cell->nvertices == 0) hue = 359.0;
+            else
+            {
+                x1 = cell->pvertex[0]->xc - xc;
+                y1 = cell->pvertex[0]->yc - yc;
+//                 printf("cell %i has %i vertices\n", cell->psite->site, cell->nvertices);
+                for (i=1; i<cell->nvertices; i++)
+                {
+                    x2 = cell->pvertex[i]->xc - xc;
+                    y2 = cell->pvertex[i]->yc - yc;
+                    area += x1*y2 - x2*y1;
+                    x1 = x2;
+                    y1 = y2;
+                }
+                x2 = cell->pvertex[0]->xc - xc;
+                y2 = cell->pvertex[0]->yc - yc;
+                area += x1*y2 - x2*y1;
+                hue = (0.5*vabs(area)/area0)- 1.0;
+//                 printf("area = %.3lg, area0 = %.3lg, hue = %.3lg\n", 0.5*area, area0, hue); 
+                hue = 180.0*(1.0 + 0.9*tanh(VORONOI_AREA_SLOPE*hue));
+//                 printf("hue = %.3lg\n", hue); 
+            }
+            break;
+        }
+        case (P_VORONOI_EXC):
+        {
+            cell = particle.vcell;
+            xc = cell->psite->xc;
+            yc = cell->psite->yc;
+            if (cell->nvertices <= 1) hue = 180.0;
+            else 
+            {
+                rmin = 10.0;
+                rmax = 0.0;
+                for (i=0; i<cell->nvertices; i++)
+                {
+                    x1 = cell->pvertex[i]->xc - xc;
+                    y1 = cell->pvertex[i]->yc - yc;
+                    r = module2(x1, y1);
+                    if (r > rmax) rmax = r;
+                    else if (r < rmin) rmin = r;
+                }
+                hue = rmax/rmin;
+                if (hue < 1.0) hue = 1.0;
+//                 hue *= VORONOI_EXC_SLOPE;
+//                 printf("rmax/rmin = %.3lg\n", rmax/rmin); 
+//                 hue = 360.0*(1.0 - 0.9/hue);
+                hue = 360.0*atan(VORONOI_EXC_SLOPE*(hue - 1.0))/PID; 
+//                 printf("hue = %.3lg\n", hue); 
+            }
+            break;
+        }
+        case (P_VORONOI_INERTIA):
+        {
+            cell = particle.vcell;
+//             printf("computing cell color, nvertices = %i\n", cell->nvertices); 
+            if (cell->nvertices <= 1) 
+            {
+                hue = 180.0;
+                lum = 0.1;
+            }
+            else 
+            {
+                /* compute center of mass */
+                xg = 0.0;
+                yg = 0.0; 
+                ninv = 1.0/(double)(cell->nvertices);
+                for (i=0; i<cell->nvertices; i++)
+                {
+                    xg += cell->pvertex[i]->xc;
+                    yg += cell->pvertex[i]->yc;
+                }
+                xg *= ninv;
+                yg *= ninv;
+//                 printf("xg = %.3lg, yg = %.3lg\n", xg, yg); 
+//                 printf("xc = %.3lg, yc = %.3lg\n", cell->psite->xc, cell->psite->yc); 
+                /* compute inertial tensor */
+                j11 = 0.0;
+                j12 = 0.0;
+                j22 = 0.0;
+                for (i=0; i<cell->nvertices; i++)
+                {
+                    x = cell->pvertex[i]->xc;
+                    y = cell->pvertex[i]->yc;
+                    j11 += (y - yg)*(y - yg);
+                    j12 += -(x - xg)*(y - yg);
+                    j22 += (x - xg)*(x - xg);
+                }
+                j11 *= ninv;
+                j12 *= ninv;
+                j22 *= ninv;
+                det = j11*j22 - j12*j12;
+                tr = 0.5*(j11 + j22);
+                r = tr*tr - det;
+//                 if (r > 0.0) 
+                r = sqrt(r);
+                lplus = tr + r;
+                lminus = tr - r;
+//                 printf("lplus = %.3lg, lminus = %.3lg\n", lplus, lminus); 
+                angle = argument(j12, lplus - j11);
+                if (angle < 0.0) angle += DPI;
+                r = lplus/lminus;
+//                 printf("angle = %.3lg, r = %.3lg\n", angle*180.0/PI, r); 
+                hue = PARTICLE_HUE_MIN + (PARTICLE_HUE_MAX - PARTICLE_HUE_MIN)*(angle)/PI;
+                lum = atan(VORONOI_INERTIA_SLOPE*r)/PID;
+            }
+//             printf("hue = %.3lg, lum = %.3lg\n", hue, lum); 
+            break;
+        }
     }
     
     switch (plot) {
@@ -661,6 +819,19 @@ void compute_particle_colors(t_particle particle, t_cluster cluster[NMAXCIRCLES]
             hsl_to_rgb_palette(hue, 0.9, 0.5, rgby, COLOR_PALETTE_ANGULAR_MOMENTUM);
             break;
         }
+        case (P_VORONOI_INERTIA):
+        {
+            hsl_to_rgb_palette(hue, 0.9, 0.5, rgb, COLOR_PALETTE_INERTIA);
+            hsl_to_rgb_palette(hue, 0.9, 0.5, rgbx, COLOR_PALETTE_INERTIA);
+            hsl_to_rgb_palette(hue, 0.9, 0.5, rgby, COLOR_PALETTE_INERTIA);
+            for (i=0; i<3; i++)
+            {
+                rgb[i] *= lum;
+                rgbx[i] *= lum;
+                rgby[i] *= lum;
+            }
+            break;
+        }
         default: 
         {
             hsl_to_rgb(hue, 0.9, 0.5, rgb);
@@ -676,6 +847,7 @@ void compute_all_particle_colors(t_particle particle[NMAXCIRCLES], t_cluster clu
 {
     int i, k;
     double rgb[3], rgbx[3], rgby[3];
+    t_voronoi_cell *cell;
     
     for (i=0; i<ncircles; i++) if (particle[i].active)
     {
@@ -686,6 +858,30 @@ void compute_all_particle_colors(t_particle particle[NMAXCIRCLES], t_cluster clu
             particle[i].rgbx[k] = rgbx[k];
             particle[i].rgby[k] = rgby[k];            
         }
+        
+        if (DRAW_VORONOI_CELLS)
+        {
+            cell = particle[i].vcell;
+            cell->r = rgb[0];
+            cell->g = rgb[1];
+            cell->b = rgb[2];
+            
+//             if (particle[i].has_twin)
+//             {
+//                 cell = particle[i].twin_vcell;
+//                 cell->r = rgb[0];
+//                 cell->g = rgb[1];
+//                 cell->b = rgb[2];
+//             }
+            
+            for (k=0; k<particle[i].ntwins; k++)
+            {
+                cell = particle[i].twin_vcell[k];
+                cell->r = rgb[0];
+                cell->g = rgb[1];
+                cell->b = rgb[2];
+            }
+        }
     }
     
 }
@@ -693,7 +889,8 @@ void compute_all_particle_colors(t_particle particle[NMAXCIRCLES], t_cluster clu
 void compute_background_color(t_particle particle[NMAXCIRCLES], t_segment segment[NMAXSEGMENTS], t_obstacle obstacle[NMAXOBSTACLES], int bg_color, t_hashgrid hashgrid[HASHX*HASHY], t_lj_sphere wsphere[NX_SPHERE*NY_SPHERE])
 /* color background according to particle properties */
 {
-    int i, j, k, n, p, q, m, nnb, number, avrg_fact, obs, i0, j0, cell, i1, j1, cell1;
+    int i, j, k, n, p, q, m, nnb, number, avrg_fact, obs, i0, j0, cell, i1, j1, cell1, maxtype, max;
+    int ntypes[10];
     double rgb[3], hue, value, p1, p2, pp1, pp2, oldhue, valx, valy, lum, nablax, nablay, norm, pscal, ca;
     static int first = 1, counter = 0;
     static double area_factor;
@@ -1077,6 +1274,34 @@ void compute_background_color(t_particle particle[NMAXCIRCLES], t_segment segmen
                         for (k=0; k<3; k++) rgb[k] *= wsphere[cell].cos_angle_pot;
                     break;
                 }
+                case (BG_TYPE):
+                {
+                    for (q=0; q<10; q++) ntypes[q] = 0;
+                    nnb = hashgrid[n].nneighb;
+                    for (q=0; q<nnb; q++)
+                    {
+                        m = hashgrid[n].neighbour[q];
+                        for (k=0; k<hashgrid[m].number; k++)
+                        {
+                            p = hashgrid[m].particles[k];
+                            ntypes[particle[p].type]++;
+                        }
+                    }
+                    
+                    /* find predominant type */
+                    maxtype = 0;
+                    max = 0;
+                    for (q=0; q<10; q++)
+                        if (ntypes[q] > max)
+                        {
+                            maxtype = q;
+                            max = ntypes[q];
+                        }
+                    
+                    hue = type_hue(maxtype);
+                    hsl_to_rgb(hue, 0.9, 0.3, rgb);
+                    break;
+                }
                 
             }
             if (DOUBLE_MOVIE)
@@ -1352,6 +1577,14 @@ double test_distance(double phi, double psi, int i, t_particle* particle)
                 clinvhalf = PI/(double)NPOLY;
                 break;
             }
+            case (I_POLYGON_CHARGED_ALIGN):
+            {
+                c1 = (double)NPOLY/DPI;
+                c1inv = DPI/(double)NPOLY;
+                c2 = 1.0/cos(PI/(double)NPOLY);
+                clinvhalf = PI/(double)NPOLY;
+                break;
+            }
         }
         first = 0;
     }
@@ -1381,6 +1614,18 @@ double test_distance(double phi, double psi, int i, t_particle* particle)
             theta = (argument(ca, sa) - particle[i].angle);
             return(2.0*d*(1.0 - 0.5*cos(2.0*theta)));
         }
+        case (I_VICSEK_REPULSIVE): 
+        {
+            d = dist_point_to_particle_sphere(i, phi, psi, particle, &ca, &sa);
+            theta = (argument(ca, sa) - particle[i].angle);
+            return(2.0*d*(1.0 - 0.5*cos(2.0*theta)));
+        }
+        case (I_VICSEK_SPEED): 
+        {
+            d = dist_point_to_particle_sphere(i, phi, psi, particle, &ca, &sa);
+            theta = (argument(ca, sa) - particle[i].angle);
+            return(2.0*d*(1.0 - 0.5*cos(2.0*theta)));
+        }
         case (I_POLYGON): 
         {
             d = dist_point_to_particle_sphere(i, phi, psi, particle, &ca, &sa);
@@ -1391,6 +1636,15 @@ double test_distance(double phi, double psi, int i, t_particle* particle)
             return(d*cos(theta)*c2);
         }
         case (I_POLYGON_ALIGN): 
+        {
+            d = dist_point_to_particle_sphere(i, phi, psi, particle, &ca, &sa);
+            theta = (argument(ca, sa) - particle[i].angle + 2.0*DPI)*c1;
+            theta -= (double)((int)theta);
+            theta *= c1inv;
+            theta -= clinvhalf;
+            return(d*cos(theta)*c2);
+        }
+        case (I_POLYGON_CHARGED_ALIGN): 
         {
             d = dist_point_to_particle_sphere(i, phi, psi, particle, &ca, &sa);
             theta = (argument(ca, sa) - particle[i].angle + 2.0*DPI)*c1;

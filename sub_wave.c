@@ -1210,7 +1210,7 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
                 for (j = 0; j < NGRIDY; j++)
                 {
                     n = NGRIDY*i + j;
-                    phi = (double)i*dphi;
+                    phi = ((double)i + 0.5)*dphi;
                     phi += 0.5*(double)j*dphi;
                     r = RADIUS_FACTOR*LAMBDA + (double)j*dr;
                     circles[n].xc = r*cos(phi);
@@ -1219,6 +1219,9 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
                     /* activate only circles that intersect the domain */
                     if ((circles[n].yc < YMAX + MU)&&(circles[n].yc > YMIN - MU)) circles[n].active = 1;
                     else circles[n].active = 0;
+                    
+                    /*TEST*/
+//                     if ((COMPARISON)&&(vabs(circles[n].yc) <= 0.01)) circles[n].active = 0;
                 }
             break;
         }
@@ -1232,7 +1235,7 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
             phi = 0.0;
 //             r0 = 0.5*LAMBDA;
             r0 = RADIUS_FACTOR*LAMBDA;
-            r = r0 + MU;
+            r = r0 + MU_B;
             
             for (i=0; i<(int)(1000.0/RADIUS_FACTOR); i++) 
             {
@@ -1240,7 +1243,7 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
                 y = r*sin(phi);
                 
                 phi += gamma;
-                r += 0.1*MU*r0/r;
+                r += 0.1*MU_B*r0/r;
                 
                 if (x*x + y*y < LAMBDA)
                 {
@@ -1271,6 +1274,22 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
             }
             break;
         }
+        case (C_RINGS_POISSONDISC_NOAXIS):
+        {
+            ncircles = generate_poisson_discs(circles, YMIN, YMAX, YMIN, YMAX, PDISC_FACTOR*MU, 0);
+            for (i=0; i<ncircles; i++)
+            {
+                circles[i].radius = MU;
+                /* inactivate circles outside the domain */
+                r = module2(circles[i].xc, circles[i].yc);
+                if ((r < LAMBDA)&&(r > RADIUS_FACTOR*LAMBDA)) circles[i].active = 1;
+                else circles[i].active = 0;
+                
+                /* inactivate circles on y = 0 axis */
+                if (vabs(circles[i].yc) < MU) circles[i].active = 0; 
+            }
+            break;
+        }
         case (C_RINGS_LOGSPIRAL):
         {
             ncircles = NGRIDX*NGRIDY;
@@ -1290,6 +1309,49 @@ int init_circle_config_pattern(t_circle circles[NMAXCIRCLES], int circle_pattern
                     if ((circles[n].yc < YMAX + MU)&&(circles[n].yc > YMIN - MU)) circles[n].active = 1;
                     else circles[n].active = 0;
                 }
+            break;
+        }
+        case (C_RINGS_ARCHIMEDES):
+        {
+            ncircles = 0;
+            phi = 0;
+            r = LAMBDA*RADIUS_FACTOR;
+            dphi = PI/((double)NGRIDX);
+            while (r < LAMBDA)
+            {
+                printf("r = %.3lg, phi = %.3lg\n", r, phi);
+                circles[ncircles].xc = r*cos(phi);
+                circles[ncircles].yc = r*sin(phi);
+                circles[ncircles].radius = MU;
+                circles[ncircles].active = 1;
+                phi += dphi/r;
+                r = LAMBDA*RADIUS_FACTOR + 0.02*phi;
+                ncircles++;
+            }
+            break;
+        }
+        case (C_RINGS_FERMAT):
+        {
+            ncircles = 0;
+            phi = 0;
+            r = LAMBDA*RADIUS_FACTOR;
+            dphi = PI/((double)NGRIDX);
+            while (r < LAMBDA)
+            {
+                printf("r = %.3lg, phi = %.3lg\n", r, phi);
+                circles[ncircles].xc = r*cos(phi);
+                circles[ncircles].yc = r*sin(phi);
+                circles[ncircles].radius = MU;
+                circles[ncircles].active = 1;
+                ncircles++;
+                circles[ncircles].xc = -r*cos(phi);
+                circles[ncircles].yc = -r*sin(phi);
+                circles[ncircles].radius = MU;
+                circles[ncircles].active = 1;
+                phi += dphi/r;
+                r = sqrt(LAMBDA*LAMBDA*RADIUS_FACTOR*RADIUS_FACTOR + 0.05*phi);
+                ncircles++;
+            }
             break;
         }
         case (C_HEX_BOTTOM):
@@ -1716,11 +1778,14 @@ int compute_vonkoch_coordinates(int depth, t_vertex polyline[NMAXPOLY])
             ii = ii - (ii%4);
             ii = ii/4;
         }
-                
+        
+        for (l=0; l<depth; l++) printf("%i, ", quater[l]);
+        printf("]\n"); 
+        
         /* find first nonzero digit */
         z = 0;
-        while ((quater[z] == 0)&&(z<depth)) z++;
-            
+        while ((quater[z] == 0)&&(z<depth-1)) z++;
+                    
         /* compute left/right turns */
         if (i==0) vkoch[0] = 0;
         else if (z != depth)
@@ -5735,6 +5800,12 @@ int xy_in_billiard_single_domain(double x, double y, int b_domain, int ncirc, t_
             else return(0);
             break;
         }
+        case (D_ELLIPSE_DIRI_NEUM):
+        {
+            if (x*x/(LAMBDA*LAMBDA) + y*y < 1.0) return(1);
+            else return(0);
+            break;
+        }
         case (D_CIRCLE_LAYERS):
         {
             if (x*x + y*y < LAMBDA*LAMBDA) return(1);
@@ -7593,7 +7664,7 @@ int xy_in_billiard_single_domain(double x, double y, int b_domain, int ncirc, t_
 int xy_in_billiard(double x, double y)
 /* returns 1 if (x,y) represents a point in the billiard */
 {
-    if (COMPARISON)
+    if ((COMPARISON)&&(CIRCLE_PATTERN_B != CIRCLE_PATTERN))
     {
         if (y > 0.0) return (xy_in_billiard_single_domain(x, y, B_DOMAIN, ncircles, circles));
         else return (xy_in_billiard_single_domain(x, y, B_DOMAIN_B, ncircles_b, circles_b));
@@ -7715,6 +7786,29 @@ void draw_rc_hyp()
 }
 
 
+void draw_neumann_normal_vectors(t_neumann_bc neumann_bc[N_NEUMANN_POINTS])
+/* for debugging: draw normal vectors for neumann boundary conditions */
+{
+    int nc, i, j;
+    double x, y, xy[2], length = 0.2, pos[2];
+    
+    glColor3f(0.0, 0.0, 1.0);
+    for (nc= 0; nc < n_neumann_points; nc+=20) if (neumann_bc[nc].active)
+    {
+        i = neumann_bc[nc].i;
+        j = neumann_bc[nc].j;
+        ij_to_xy(i, j, xy);
+        xy[0] += neumann_bc[nc].nx*length;
+        xy[1] += neumann_bc[nc].ny*length;
+        xy_to_pos(xy[0], xy[1], pos);
+        glBegin(GL_LINE_STRIP);
+        glVertex2i(i, j);
+        glVertex2d(pos[0], pos[1]);
+        glEnd();
+    }
+}
+
+
 void draw_billiard(int fade, double fade_value)      /* draws the billiard boundary */
 {
     double x0, y0, x, y, x1, y1, x2, y2, dx, dy, phi, r = 0.01, pos[2], pos1[2], alpha, alpha2, dphi, omega, z, l, width, a, b, c, d, r1, r2, ymax, height, xmin, xmax, ca, sa, xshift, x5, x6, f, fp, xratio, w, nx, ny, x3, y3, psi, psi0, psi2, ca2, sa2, ca3, sa3, a1, b1, c1;
@@ -7753,6 +7847,34 @@ void draw_billiard(int fade, double fade_value)      /* draws the billiard bound
             break;
         }
         case (D_ELLIPSE):
+        {
+            glBegin(GL_LINE_LOOP);
+            for (i=0; i<=NSEG; i++)
+            {
+                phi = (double)i*DPI/(double)NSEG;
+                x = LAMBDA*cos(phi);
+                y = sin(phi);
+                xy_to_pos(x, y, pos);
+                glVertex2d(pos[0], pos[1]);
+            }
+            glEnd ();
+
+            /* draw foci */
+            if (FOCI)
+            {
+                if (fade) glColor3f(0.3*fade_value, 0.3*fade_value, 0.3*fade_value);
+                else glColor3f(0.3, 0.3, 0.3);
+                x0 = sqrt(LAMBDA*LAMBDA-1.0);
+
+                glLineWidth(2);
+                glEnable(GL_LINE_SMOOTH);
+                
+                draw_circle(x0, 0.0, r, NSEG);
+                draw_circle(-x0, 0.0, r, NSEG);
+            }
+            break;
+        }
+        case (D_ELLIPSE_DIRI_NEUM):
         {
             glBegin(GL_LINE_LOOP);
             for (i=0; i<=NSEG; i++)
@@ -13381,11 +13503,72 @@ int init_input_signal()
     printf("Tail frames: %i\n", tailcounter); 
 }
 
-int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES])
+
+double distance_to_polyline(double z[2], t_vertex z1, t_vertex z2, double n[2])
+/* compute distance of (x,y) to line segment z1-z2 and normal vector */
+{
+    double dist, length, tx, ty, vt, vn;
+ 
+    length = module2(z2.x - z1.x, z2.y - z1.y);
+    tx = (z2.x - z1.x)/length;
+    ty = (z2.y - z1.y)/length;
+    vt = (z[0] - z1.x)*tx + (z[1] - z1.y)*ty;
+        
+    if (vt < 0.0) 
+    {
+        n[0] = z[0] - z1.x;
+        n[1] = z[1] - z1.y;
+        return(module2(z[0] - z1.x, z[1] - z1.y));
+    }
+    if (vt > length) 
+    {
+        n[0] = z[0] - z2.x;
+        n[1] = z[1] - z2.y;
+        return(module2(z[0] - z2.x, z[1] - z2.y));
+    }
+    
+    n[0] = -ty;
+    n[1] = tx;
+    vn = (z[0] - z1.x)*n[0] + (z[1] - z1.y)*n[1];
+    return (vabs(vn));
+}
+
+
+void compute_normal_to_polyline(double z[2], t_vertex polyline[NMAXPOLY], double n[2])
+/* compute normal vector at point on polyline closest to z */
+{
+    int i, imin, jmin;
+    double distance, d, nv[2];
+    
+    distance = XMAX - XMIN;
+    for (i=0; i<npolyline-1; i++)
+    {
+        d = distance_to_polyline(z, polyline[i], polyline[i+1], nv);
+        if (d < distance)
+        {
+            imin = i;
+            jmin = i+1;
+            distance = d;
+            n[0] = nv[0];
+            n[1] = nv[1];
+        }
+    }
+    d = distance_to_polyline(z, polyline[npolyline-1], polyline[0], nv);
+    if (d < distance)
+    {
+        imin = npolyline-1;
+        jmin = 0;
+        distance = d;
+        n[0] = nv[0];
+        n[1] = nv[1];
+    }
+}
+
+int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES], t_vertex polyline[NMAXPOLY])
 /* compute normal vector to domain at boundary point */
 {
     int on_boundary = 1, side, k, circle;
-    double xy[2], v1, v2, w1, w2, sum, angle, theta, x1, y1, c, w, distance, dist0, dx, dy;
+    double xy[2], v1, v2, w1, w2, sum, angle, theta, x1, y1, c, w, distance, dist0, dx, dy, nv[2];
     
     dx = (XMAX-XMIN)/(double)NX;
     dy = (YMAX-YMIN)/(double)NY;
@@ -13398,6 +13581,65 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
             v2 = 2.0*xy[1];
             break;
         }
+        case (D_ELLIPSE_DIRI_NEUM) :
+        {
+            if (xy[1] < 0.0)
+            {
+                v1 = 2.0*xy[0]/(LAMBDA*LAMBDA);
+                v2 = 2.0*xy[1];
+            }
+            else on_boundary = 0;
+            break;
+        }
+        case (D_STADIUM) :
+        {
+            if (xy[0] > 0.5*LAMBDA)
+            {
+                v1 = 2.0*(xy[0] - 0.5*LAMBDA);
+                v2 = 2.0*xy[1];
+            }
+            else if (xy[0] < -0.5*LAMBDA)
+            {
+                v1 = 2.0*(xy[0] + 0.5*LAMBDA);
+                v2 = 2.0*xy[1];
+            }
+            else if (xy[1] > 0.0)
+            {
+                v1 = 0.0;
+                v2 = 1.0;
+            }
+            else
+            {
+                v1 = 0.0;
+                v2 = -1.0;
+            }
+            break;
+        }
+        case (D_SINAI):
+        {
+            v1 = -2.0*xy[0];
+            v2 = -2.0*xy[1];
+            break;
+        }
+        case (D_TRIANGLE):
+        {
+            if (xy[0] < -LAMBDA + 0.001)
+            {
+                v1 = -1.0;
+                v2 = 0.0;
+            }
+            else if (xy[1] < -0.999)
+            {
+                v1 = 0.0;
+                v2 = -1.0;
+            }
+            else 
+            {
+                v1 = 1.0;
+                v2 = LAMBDA;
+            }
+            break;
+        }
         case (D_POLYGON):
         {
             theta = DPI/(double)NPOLY;
@@ -13406,6 +13648,150 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
             angle = PID*APOLY + 0.5*theta + (double)side*theta;
             v1 = cos(angle);
             v2 = sin(angle);
+            break;
+        }
+        case (D_YOUNG):
+        {
+            if (vabs(xy[0]) > 0.97*MU)
+            {
+                if (xy[0] > MU) v1 = -1.0;
+                else v1 = 1.0;
+                v2 = 0.0;
+            }
+            else 
+            {
+                v1 = 0.0;
+                if (xy[1] > LAMBDA + 0.9*MU) v2 = 1.0;
+                else if ((xy[1] > -LAMBDA - 0.9*MU)&&(xy[1] <= 0.0)) v2 = 1.0; 
+                else v2 = -1.0;
+            }
+            break;
+        }
+        case (D_TWO_PARABOLAS_ASYM):
+        {
+            /* right parabola */
+            if (xy[1] > 0.4995*LAMBDA)
+            {
+                v1 = 0.0;
+                v2 = -1.0;
+            }
+            else if (xy[1] < -0.4995*LAMBDA)
+            {
+                v1 = 0.0;
+                v2 = 1.0;
+            }
+            else if (xy[0] > 0.25*LAMBDA - xy[1]*xy[1]/LAMBDA + 0.5*WALL_WIDTH_B)
+            {
+                v1 = -1.0;
+                v2 = -2.0*xy[1]/LAMBDA;
+            }
+            else if (xy[0] > 0.25*LAMBDA - xy[1]*xy[1]/LAMBDA - 0.5*WALL_WIDTH_B)
+            {
+                v1 = 1.0;
+                v2 = 2.0*xy[1]/LAMBDA;
+            }
+            /* left parabola */
+            else if (xy[0] > -0.49*MU)
+            {
+                if (xy[1] > 0.495*MU)
+                {
+                    v1 = 0.0;
+                    v2 = -1.0;
+                }
+                else if (xy[1] < -0.495*MU)
+                {
+                    v1 = 0.0;
+                    v2 = 1.0;
+                }
+                else if (xy[0] > -0.25*MU + xy[1]*xy[1]/MU - 0.5*WALL_WIDTH_B)
+                {
+                    v1 = -1.0;
+                    v2 = 2.0*xy[1]/MU;
+                }
+                else 
+                {
+                    v1 = 1.0;
+                    v2 = -2.0*xy[1]/MU;
+                }
+            }
+            break;
+        }
+        case (D_TWO_PARABOLAS_ASYM_GUIDE):
+        {
+            /* right parabola */
+            if (xy[1] > 0.4995*LAMBDA)
+            {
+                v1 = 0.0;
+                v2 = -1.0;
+            }
+            else if (xy[1] < -0.4995*LAMBDA)
+            {
+                v1 = 0.0;
+                v2 = 1.0;
+            }
+            else if (xy[0] > 0.25*LAMBDA - xy[1]*xy[1]/LAMBDA + 0.5*WALL_WIDTH_B)
+            {
+                v1 = -1.0;
+                v2 = -2.0*xy[1]/LAMBDA;
+            }
+            else if (xy[0] > 0.25*LAMBDA - xy[1]*xy[1]/LAMBDA - 0.5*WALL_WIDTH_B)
+            {
+                v1 = 1.0;
+                v2 = 2.0*xy[1]/LAMBDA;
+            }
+            /* left parabola */
+            else if (xy[0] > -0.49*MU)
+            {
+                if (xy[1] > 0.495*MU)
+                {
+                    v1 = 0.0;
+                    v2 = -1.0;
+                }
+                else if (xy[1] < -0.495*MU)
+                {
+                    v1 = 0.0;
+                    v2 = 1.0;
+                }
+                else if (xy[0] > -0.25*MU + xy[1]*xy[1]/MU - 0.5*WALL_WIDTH_B)
+                {
+                    v1 = -1.0;
+                    v2 = 2.0*xy[1]/MU;
+                }
+                else 
+                {
+                    v1 = 1.0;
+                    v2 = -2.0*xy[1]/MU;
+                }
+            }
+            /* wave guide */
+            else
+            {
+                if (xy[0] > -0.501*MU)
+                {
+                    v1 = -1.0;
+                    v2 = 0.0;
+                }
+                else if (xy[1] > OSCIL_YMID + OSCIL_YMAX + 0.5*WALL_WIDTH_B)
+                {
+                    v1 = 0.0;
+                    v2 = -1.0;
+                }
+                else if (xy[1] > OSCIL_YMID)
+                {
+                    v1 = 0.0;
+                    v2 = 1.0;
+                }
+                else if (xy[1] < OSCIL_YMID - OSCIL_YMAX - 0.5*WALL_WIDTH_B)
+                {
+                    v1 = 0.0;
+                    v2 = 1.0;
+                }
+                else 
+                {
+                    v1 = 0.0;
+                    v2 = -1.0;
+                }
+            }
             break;
         }
         case (D_POLY_PARABOLAS):
@@ -13442,23 +13828,24 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
                 v2 = 2.0*(y1+MU)/((1.0-MU)*(1.0-MU));                
             }
             /* right ellipse */
-            else if ((x1 > 0.0)&&(x1 < LAMBDA))
+            else if ((x1 > 0.0)&&(x1 < c - 0.001))
             {
                 v1 = -8.0*(x1-c)/(MU*MU);
                 v2 = -2.0*y1/(MU*MU);                
             }
             /* left ellipse */
-            else if ((x1 < 0.0)&&(x1 > -LAMBDA))
+            else if ((x1 < 0.0)&&(x1 > -c + 0.001))
             {
                 v1 = -8.0*(x1+c)/(MU*MU);
                 v2 = -2.0*y1/(MU*MU);                
             }
             else if (y1 > 0.0)
+//                 else if (0)
             {
                 /* top right straight parts */
                 if (x1 > 0.0)
                 {
-                    if (y1 <= w)
+                    if (y1 <= w + 0.001)
                     {
                         v1 = 0.0;
                         v2 = -1.0;
@@ -13477,7 +13864,7 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
                 /* top left straight parts */
                 else 
                 {
-                    if (y1 <= w)
+                    if (y1 <= w + 0.001)
                     {
                         v1 = 0.0;
                         v2 = -1.0;
@@ -13494,12 +13881,12 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
                     }
                 }
             }
-            else 
+            else
             {
                 /* bottom right straight parts */
                 if (x1 > 0.0)
                 {
-                    if (y1 >= -w)
+                    if (y1 >= -w - 0.001)
                     {
                         v1 = 0.0;
                         v2 = 1.0;
@@ -13518,7 +13905,7 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
                 /* bottom left straight parts */
                 else 
                 {
-                    if (y1 >= -w)
+                    if (y1 >= -w - 0.001)
                     {
                         v1 = 0.0;
                         v2 = 1.0;
@@ -13692,9 +14079,30 @@ int compute_normal_vector(int i, int j, int n, t_neumann_bc neumann_bc[N_NEUMANN
             else on_boundary = 0;
             break;   
         }
+        case (D_TOKARSKY):
+        {
+            compute_normal_to_polyline(xy, polyline, nv);
+            v1 = nv[0];
+            v2 = nv[1];
+            break;
+        }
+        case (D_VONKOCH):
+        {
+            compute_normal_to_polyline(xy, polyline, nv);
+            v1 = nv[0];
+            v2 = nv[1];
+            break;
+        }
+        case (D_STAR):
+        {
+            compute_normal_to_polyline(xy, polyline, nv);
+            v1 = nv[0];
+            v2 = nv[1];
+            break;
+        }
         default: 
         {
-            printf("Function compute_normal vector not defined for this domain");
+            printf("Function compute_normal_vector not defined for this domain");
         }
     }
     
@@ -13869,16 +14277,21 @@ void test_neumann_data(short int * xy_in[NX], t_neumann_bc neumann_bc[N_NEUMANN_
         if (xy_in[i+signx1][j+signy1] == -1) 
         {
             neumann_bc[p].active = 0;
+            printf("ERROR 1 - Signs: (%i, %i), (%i, %i)\n", signx1, signy1, signx2, signy2);
+            printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1], xy_in[i+signx1][j+signy1], xy_in[i+signx2][j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
             errors++;
         }
-        if (xy_in[i+signx2][j+signy2] == -1)
+        else if (xy_in[i+signx2][j+signy2] == -1)
         {
             neumann_bc[p].active = 0;
+            printf("ERROR 2 - Signs: (%i, %i), (%i, %i)\n", signx1, signy1, signx2, signy2);
+            printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1], xy_in[i+signx1][j+signy1], xy_in[i+signx2][j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
             errors++;
         }
 
     }
     printf("%i errors among %i points\n", errors, n); 
+    printf("Errors around corners are normal\n"); 
 }
 
 
@@ -13899,15 +14312,27 @@ void test_neumann_data_flat(short int xy_in[NX*NY], t_neumann_bc neumann_bc[N_NE
         signy2 = neumann_bc[p].signy2;
         ij_to_xy(i, j, xy);
 //         printf("Signs: (%i, %i), (%i, %i)\n", signx1, signy1, signx2, signy2);
-        printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1],  xy_in[(i+signx1)*NY+j+signy1], xy_in[(i+signx2)*NY+j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
+//         printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1],  xy_in[(i+signx1)*NY+j+signy1], xy_in[(i+signx2)*NY+j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
         
-        if (xy_in[(i+signx1)*NY+j+signy1] == -1) errors++;
-        if (xy_in[(i+signx2)*NY+j+signy2] == -1) errors++;
+        if (xy_in[(i+signx1)*NY+j+signy1] == -1)
+        {
+            neumann_bc[p].active = 0;
+            printf("ERROR 1 - Signs: (%i, %i), (%i, %i)\n", signx1, signy1, signx2, signy2);
+            printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1], xy_in[(i+signx1)*NY+j+signy1], xy_in[(i+signx2)*NY+j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
+            errors++;
+        }
+        else if (xy_in[(i+signx2)*NY+j+signy2] == -1)
+        {
+            neumann_bc[p].active = 0;
+            printf("ERROR 2 - Signs: (%i, %i), (%i, %i)\n", signx1, signy1, signx2, signy2);
+            printf("pnt %i of %i, coords = (%.3lg, %.3lg), nbh pts in domain: (%i, %i), n = (%.3lg, %.3lg), sign1 = (%i, %i), sign2 = (%i, %i)\n", p, n, xy[0], xy[1], xy_in[(i+signx1)*NY+j+signy1], xy_in[(i+signx2)*NY+j+signy2], neumann_bc[p].nx, neumann_bc[p].ny, signx1, signy1, signx2, signy2);
+            errors++;
+        }
     }
     printf("%i errors among %i points\n", errors, n); 
 }
 
-int init_neumann_bc(short int * xy_in[NX], t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES], short int comparison)
+int init_neumann_bc(short int * xy_in[NX], t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES], t_vertex polyline[NMAXPOLY], short int comparison)
 /* initialize data for Neumann boundary conditions */
 /* points are numbered in order of appearance, and treated as such by evolve_wave() */
 {
@@ -13923,7 +14348,7 @@ int init_neumann_bc(short int * xy_in[NX], t_neumann_bc neumann_bc[N_NEUMANN_POI
             /* the point has a neighbour in the domain */
             {
                 
-                if (compute_normal_vector(i, j, n, neumann_bc, circles))
+                if (compute_normal_vector(i, j, n, neumann_bc, circles, polyline))
                 {
                     xy_in[i][j] = -1;
                     neumann_bc[n].i = i;
@@ -13947,7 +14372,7 @@ int init_neumann_bc(short int * xy_in[NX], t_neumann_bc neumann_bc[N_NEUMANN_POI
     return(n);
 }
 
-int init_neumann_bc_flat(short int xy_in[NX*NY], t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES], int comparison)
+int init_neumann_bc_flat(short int xy_in[NX*NY], t_neumann_bc neumann_bc[N_NEUMANN_POINTS], t_circle circles[NMAXCIRCLES], t_vertex polyline[NMAXPOLY], int comparison)
 /* initialize data for Neumann boundary conditions, version for flat tables */
 /* points are numbered in order of appearance, and treated as such by evolve_wave() */
 {
@@ -13963,7 +14388,7 @@ int init_neumann_bc_flat(short int xy_in[NX*NY], t_neumann_bc neumann_bc[N_NEUMA
             /* the point has a neighbour in the domain */
             {
                 
-                if (compute_normal_vector(i, j, n, neumann_bc, circles))
+                if (compute_normal_vector(i, j, n, neumann_bc, circles, polyline))
                 {
                     xy_in[i*NY+j] = -1;
                     neumann_bc[n].i = i;

@@ -9,7 +9,7 @@ void init_circle_config_half(int pattern, int top, t_circle circles[NMAXCIRCLES]
 /* for billiard shape D_CIRCLES */
 {
     int i, j, k, n, ncirc0, n_p_active, ncandidates=5000, naccepted, nnew, ncirc1; 
-    double dx, dy, p, phi, r, r0, ra[5], sa[5], height, x, y = 0.0, gamma, ymean, ytop, ybottom, dpoisson = PDISC_FACTOR*MU, xmax;
+    double dx, dy, p, phi, r, r0, ra[5], sa[5], height, x, y = 0.0, gamma, ymean, ytop, ybottom, dpoisson = PDISC_FACTOR*MU, xmax, dphi, dr;
     short int active_poisson[NMAXCIRCLES], far;
    
     ymean = 0.5*(YMIN + YMAX);
@@ -554,8 +554,7 @@ void init_circle_config_half(int pattern, int top, t_circle circles[NMAXCIRCLES]
                     circles[ncircles].xc = x;
                     circles[ncircles].yc = y;
                     circles[ncircles].radius = MU;
-                    if (((top)&&(circles[ncircles].yc < YMAX + MU)&&(circles[ncircles].yc > ymean - MU))
-                        ||((!top)&&(circles[ncircles].yc < ymean + MU)&&(circles[ncircles].yc > YMIN - MU)))
+                    if (((top)&&(circles[ncircles].yc < YMAX + MU)&&(circles[ncircles].yc > ymean - MU))||((!top)&&(circles[ncircles].yc < ymean + MU)&&(circles[ncircles].yc > YMIN - MU)))
                     {
                         circles[ncircles].active = 1;
                         circletop[ncircles] = top; 
@@ -563,7 +562,163 @@ void init_circle_config_half(int pattern, int top, t_circle circles[NMAXCIRCLES]
                     }
                 }
             }
-        break;
+            break;
+        }
+        case (C_RINGS):
+        {
+            n = ncircles;
+            dphi = DPI/((double)NGRIDX);
+            dr = (1.0 - RADIUS_FACTOR)*LAMBDA/(double)NGRIDY;
+            for (i = 0; i < NGRIDX/2 + 1; i++)
+                for (j = 0; j < NGRIDY; j++)
+                {
+                    phi = ((double)i - 0.5)*dphi;
+                    if (!top) phi += PI;
+                    r = RADIUS_FACTOR*LAMBDA + (double)j*dr;
+                    circles[n].xc = r*cos(phi);
+                    circles[n].yc = r*sin(phi);
+                    circles[n].radius = MU;
+                    /* activate only circles that intersect the domain */
+                    if ((circles[n].yc < YMAX + MU)&&(circles[n].yc > YMIN - MU)) 
+                        circles[n].active = 1;
+                    else circles[n].active = 0;
+                    circletop[n] = top;
+                    n++;
+                }
+            ncircles = n;
+            break;
+        }
+        case (C_RINGS_T):
+        {
+            n = ncircles;
+            dphi = DPI/((double)NGRIDX);
+            dr = (1.0 - RADIUS_FACTOR)*LAMBDA/(double)NGRIDY;
+            for (i = 0; i < NGRIDX/2 + 1; i++)
+                for (j = 0; j < NGRIDY; j++)
+                {
+                    phi = ((double)i - 0.5)*dphi;
+                    if (j%2 == 0) phi += 0.5*dphi;
+                    if (!top) phi += PI;
+                    r = RADIUS_FACTOR*LAMBDA + (double)j*dr;
+                    circles[n].xc = r*cos(phi);
+                    circles[n].yc = r*sin(phi);
+                    circles[n].radius = MU;
+                    /* activate only circles that intersect the domain */
+                    if ((circles[n].yc < YMAX + MU)&&(circles[n].yc > YMIN - MU)) 
+                        circles[n].active = 1;
+                    else circles[n].active = 0;
+                    circletop[n] = top;
+                    n++;
+                }
+            ncircles = n;
+            break;
+        }
+        case (C_RINGS_SPIRAL):
+        {
+            ncirc0 = ncircles;
+            
+            gamma = (sqrt(5.0) - 1.0)*PI;    /* golden mean times 2Pi */
+            phi = 0.0;
+            r0 = RADIUS_FACTOR*LAMBDA;
+            r = r0 + MU_B;
+            
+            for (i=0; i<(int)(1000.0/RADIUS_FACTOR); i++) 
+            {
+                x = r*cos(phi);
+                y = r*sin(phi);
+                
+                phi += gamma;
+                r += 0.1*MU_B*r0/r;
+                
+                if (x*x + y*y < LAMBDA)
+                {
+                    circles[ncircles].xc = x;
+                    circles[ncircles].yc = y;
+                    ncircles++;
+                }
+            }
+            /* duplicate circles near mid line */
+            n = ncircles;
+            for (i=ncirc0; i<ncircles; i++)
+            {
+                if ((circles[i].yc >= -MU)&&(circles[i].yc <= MU))
+                {
+                    circles[n].xc = circles[i].xc;
+                    circles[n].yc = circles[i].yc;
+                    printf("Duplicated circle %i at (%.3lg, %.3lg) to circle %i\n", i, circles[n].xc, circles[n].yc, n);
+                    n++;
+                }
+            }
+            ncircles = n;
+            
+            for (i=ncirc0; i<ncircles; i++) circles[i].radius = MU;
+            
+            /* inactivate circles outside the domain */
+            for (i=ncirc0; i<ncircles; i++)
+            {
+                if ((top)&&(circles[i].yc < YMAX + MU)&&(circles[i].yc >= -MU))
+                {
+                    circles[i].active = 1;
+                    circletop[i] = 1; 
+                }
+                else if ((circles[i].yc < MU)&&(circles[i].yc > YMIN - MU))
+                {
+                    circles[i].active = 1;
+                    circletop[i] = 0; 
+                }
+//                 else circles[i].active = 0;
+            }
+            break;
+        }
+        case (C_RINGS_POISSONDISC):
+        {
+            printf("ncircles = %i\n", ncircles); 
+            if (ncircles == 0)
+            {
+                ncircles = generate_poisson_discs(circles, YMIN, YMAX, YMIN, YMAX, PDISC_FACTOR*MU, 0);
+            
+                for (i=0; i<ncircles; i++)
+                {
+                    circles[i].top = (circles[i].yc > -MU);
+                    circles[i].duplicated = 0;
+                }
+                
+                /* duplicate circles near mid line */
+                n = ncircles;
+                for (i=0; i<ncircles; i++)
+                {
+                    if ((circles[i].yc >= -MU)&&(circles[i].yc <= MU))
+                    {
+                        circles[n].xc = circles[i].xc;
+                        circles[n].yc = circles[i].yc;
+                        printf("Duplicated circle %i at (%.3lg, %.3lg) to circle %i\n", i, circles[n].xc, circles[n].yc, n);
+                        circles[n].top = 0;
+                        circles[n].duplicated = 1;
+                        n++;
+                    }
+                }
+                ncircles = n;
+            
+                printf("ncircles = %i\n", ncircles); 
+                for (i=0; i<ncircles; i++)
+                {
+                    circles[i].radius = MU;
+                    /* inactivate circles outside the domain */
+                    r = module2(circles[i].xc, circles[i].yc);
+                    if ((r < LAMBDA)&&(r > RADIUS_FACTOR*LAMBDA)) circles[i].active = 1;
+                    else circles[i].active = 0;
+                }
+            }
+            
+            for (i=0; i<ncircles; i++) circletop[i] = circles[i].top; 
+//                 if (circles[i].active)
+//             {
+//                 if ((top)&&(circles[i].yc < YMAX + MU)&&(circles[i].yc > -MU)&&(circles[i].duplicated == 0))
+//                     circletop[i] = 1; 
+//                 else if ((circles[i].yc < MU)&&(circles[i].yc > YMIN - MU))
+//                     circletop[i] = 0; 
+//             }
+            break;
         }
         case (C_ONE):
         {
@@ -709,6 +864,12 @@ int xy_in_billiard_half(double x, double y, int domain, int pattern, int top)
             break;
         }
         case (D_ELLIPSE):
+        {
+            if (x*x/(LAMBDA*LAMBDA) + y*y < 1.0) return(1);
+            else return(0);
+            break;
+        }
+        case (D_ELLIPSE_DIRI_NEUM):
         {
             if (x*x/(LAMBDA*LAMBDA) + y*y < 1.0) return(1);
             else return(0);
@@ -1039,6 +1200,34 @@ void draw_billiard_half(int domain, int pattern, int top, int fade, double fade_
 
     switch (domain) {
         case (D_ELLIPSE):
+        {
+            glBegin(GL_LINE_LOOP);
+            for (i=0; i<=NSEG; i++)
+            {
+                phi = (double)i*DPI/(double)NSEG;
+                x = LAMBDA*cos(phi);
+                y = sin(phi);
+                xy_to_pos(x, y, pos);
+                glVertex2d(pos[0], pos[1]);
+            }
+            glEnd ();
+
+            /* draw foci */
+            if (FOCI)
+            {
+                if (fade) glColor3f(0.3*fade_value, 0.3*fade_value, 0.3*fade_value);
+                else glColor3f(0.3, 0.3, 0.3);
+                x0 = sqrt(LAMBDA*LAMBDA-1.0);
+
+                glLineWidth(2);
+                glEnable(GL_LINE_SMOOTH);
+                
+                draw_circle(x0, 0.0, r, NSEG);
+                draw_circle(-x0, 0.0, r, NSEG);
+            }
+            break;
+        }
+        case (D_ELLIPSE_DIRI_NEUM):
         {
             glBegin(GL_LINE_LOOP);
             for (i=0; i<=NSEG; i++)

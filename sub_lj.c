@@ -107,6 +107,20 @@ void save_frame_lj_counter(int counter)
 }
 
 
+void repair_frame(int frame)
+{
+    char message[200];
+    int s;
+
+    printf("cp tif_ljones/lj.%05i.tif tif_ljones/lj_copy.%05i.tif\n", frame, frame); 
+    sprintf(message, "cp tif_ljones/lj.%05i.tif tif_ljones/lj_copy.%05i.tif", frame, frame); 
+    s = system(message); 
+    printf("cp tif_ljones/lj.%05i.tif tif_ljones/lj.%05i.tif\n", frame-1, frame); 
+    sprintf(message, "cp tif_ljones/lj.%05i.tif tif_ljones/lj.%05i.tif", frame-1, frame); 
+    s = system(message); 
+}
+
+
 void write_text_fixedwidth( double x, double y, char *st)
 {
     int l, i;
@@ -465,6 +479,26 @@ void draw_rhombus(double x, double y, double r, double angle)
     glEnd();
 }
 
+void draw_rhombus_deformed(double x, double y, double rx, double ry, double angle)
+{
+    int i;
+    static int first = 1;
+    static double ratio;
+    
+    if (first)
+    {
+        ratio = tan(0.1*PI);
+        first = 0;
+    }
+    
+    glBegin(GL_LINE_LOOP);
+    glVertex2d(x + rx*cos(angle), y + ry*sin(angle));
+    glVertex2d(x - ratio*rx*sin(angle), y + ratio*ry*cos(angle));
+    glVertex2d(x - rx*cos(angle), y - ry*sin(angle));
+    glVertex2d(x + ratio*rx*sin(angle), y - ratio*ry*cos(angle));
+    glEnd();
+}
+
 void draw_colored_rhombus(double x, double y, double r, double angle, double rgb[3])
 {
     int i;
@@ -485,6 +519,29 @@ void draw_colored_rhombus(double x, double y, double r, double angle, double rgb
     glVertex2d(x - r*cos(angle), y - r*sin(angle));
     glVertex2d(x + ratio*r*sin(angle), y - ratio*r*cos(angle));
     glVertex2d(x + r*cos(angle), y + r*sin(angle));
+    glEnd();
+}
+
+void draw_colored_rhombus_deformed(double x, double y, double rx, double ry, double angle, double rgb[3])
+{
+    int i;
+    static int first = 1;
+    static double ratio;
+    
+    if (first)
+    {
+        ratio = tan(0.1*PI);
+        first = 0;
+    }
+    
+    glColor3f(rgb[0], rgb[1], rgb[2]);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2d(x, y);
+    glVertex2d(x + rx*cos(angle), y + ry*sin(angle));
+    glVertex2d(x - ratio*rx*sin(angle), y + ratio*ry*cos(angle));
+    glVertex2d(x - rx*cos(angle), y - ry*sin(angle));
+    glVertex2d(x + ratio*rx*sin(angle), y - ratio*ry*cos(angle));
+    glVertex2d(x + rx*cos(angle), y + ry*sin(angle));
     glEnd();
 }
 
@@ -749,6 +806,26 @@ void init_particle_config(t_particle particles[NMAXCIRCLES])
                 }
             break;
         }
+        case (C_HEX_RAND):
+        {
+            ncircles = NGRIDX*(NGRIDY+1);
+            dx = (INITXMAX - INITXMIN)/((double)NGRIDX);
+            dy = (INITYMAX - INITYMIN)/((double)NGRIDY);
+            for (i = 0; i < NGRIDX; i++)
+                for (j = 0; j < NGRIDY+1; j++)
+                {
+                    n = (NGRIDY+1)*i + j;
+                    particles[n].xc = INITXMIN + ((double)i + 0.25*(double)rand()/RAND_MAX - 0.5)*dx;   
+                    particles[n].yc = INITYMIN + ((double)j + 0.25*(double)rand()/RAND_MAX - 0.5)*dy;
+                    if ((i+NGRIDX)%2 == 1) particles[n].yc += 0.5*dy;
+                    if (particles[n].yc > INITYMAX) particles[n].yc += INITYMIN - INITYMAX;
+                    particles[n].radius = MU;
+                    /* activate only circles that intersect the domain */
+                    if ((particles[n].yc < INITYMAX + MU)&&(particles[n].yc > INITYMIN - MU)&&(particles[n].xc < INITXMAX + MU)&&(particles[n].xc > INITXMIN - MU)) particles[n].active = 1;
+                    else particles[n].active = 0;
+                }
+            break;
+        }
         case (C_RAND_DISPLACED):
         {
             ncircles = NGRIDX*NGRIDY;
@@ -933,7 +1010,7 @@ void init_particle_config(t_particle particles[NMAXCIRCLES])
         }
         case (C_POISSON_DISC_SPHERE):
         {
-            point = (t_point *)malloc(NMAXOBSTACLES*sizeof(t_point));
+            point = (t_point *)malloc(NMAXCIRCLES*sizeof(t_point));
             ncircles = generate_poisson_discs(point, NMAXCIRCLES, INITXMIN, INITXMAX, INITYMIN, INITYMAX, PDISC_DISTANCE*MU, 1);
             
             for (n=0; n<ncircles; n++)
@@ -6456,6 +6533,23 @@ int compute_particle_interaction(int i, int k, double force[2], double *torque, 
             
             break;
         }
+        case (I_POLYGON_CHARGED_ALIGN):
+        {
+            polygon_interaction(particle[i], particle[k], ca, sa, distance, ffm, 0);
+            force[0] = KSPRING_OBSTACLE*ffm[0];
+            force[1] = KSPRING_OBSTACLE*ffm[1];
+            *torque = KTORQUE*ffm[2];
+            
+            f = 0.1*krepel*lennard_jones_force(distance, particle[k]);
+            charge = particle[i].charge*particle[k].charge;
+            f -= KCOULOMB_FACTOR*krepel*charge/(1.0e-12 + distance*distance);
+//             if (charge <= 0.0) 
+//                 f += COULOMB_LJ_FACTOR*krepel*lennard_jones_force(distance, particle[k]);
+            force[0] += f*ca;
+            force[1] += f*sa; 
+            
+            break;
+        }
         case (I_LJ_SPHERE):     /* redundant with I_LENNARD_JONES */
         {
             f = krepel*lennard_jones_force(distance, particle[k]);
@@ -6550,6 +6644,21 @@ int compute_particle_interaction(int i, int k, double force[2], double *torque, 
                 break;
             }
             case (I_POLYGON_ALIGN):
+            {
+                spin_f = particle[i].spin_freq;
+                if (twrapx||twrapy) 
+                    *torque += sin(spin_f*(-particle[k].angle - particle[i].angle))/(1.0e-8 + dist_scaled*dist_scaled);
+                else 
+                {
+                    if (NPOLY%2 == 0) 
+                        *torque += sin(spin_f*(particle[k].angle - particle[i].angle))/(1.0e-8 + dist_scaled*dist_scaled);
+                    else 
+                        *torque -= sin(spin_f*(particle[k].angle - particle[i].angle))/(1.0e-8 + dist_scaled*dist_scaled);
+
+                }
+                break;
+            }
+            case (I_POLYGON_CHARGED_ALIGN):
             {
                 spin_f = particle[i].spin_freq;
                 if (twrapx||twrapy) 
@@ -7932,23 +8041,33 @@ void init_particle_pairs(t_particle particle[NMAXCIRCLES], t_molecule molecule[N
 int add_particle(double x, double y, double vx, double vy, double mass, short int type, t_particle particle[NMAXCIRCLES], short int test, int time)
 {
     int i, k, l, n, closeby = 0, nlist[NMAXPARTNERS];
-    double dist, angle;
+    double dist, angle, dmin, dsafe;
     
     /* test distance to other particles */
     if (test) for (i=0; i<ncircles; i++)
     {
         dist = module2(x - particle[i].xc, y - particle[i].yc);
-        if ((particle[i].active)&&(dist < SAFETY_FACTOR*particle[i].radius)) closeby = 1;
+        if ((particle[i].active)&&(dist < SAFETY_FACTOR*particle[i].radius)) 
+        {
+            closeby = 1;
+            dmin = dist;
+            dsafe = SAFETY_FACTOR*particle[i].radius;
+        }
 //         if ((particle[i].active)&&(dist < SAFETY_FACTOR*MU)) closeby = 1;
     }
         
     if ((closeby)||(ncircles >= NMAXCIRCLES)) 
     {
         printf("Cannot add particle at (%.3lg, %.3lg)\n", x, y);
+        printf("Distance = %.3lg, safety distance = %.3lg\n", dmin, dsafe);
+        fprintf(lj_log, "Cannot add particle at (%.3lg, %.3lg)\n", x, y);
+        fprintf(lj_log, "Distance = %.3lg, safety distance = %.3lg\n", dmin, dsafe);
         return(0);
     }
     else
     {
+        fprintf(lj_log, "Adding particle at (%.3lg, %.3lg)\n", x, y);
+        
         i = ncircles;
         
         particle[i].type = type;
@@ -8688,7 +8807,11 @@ void draw_one_particle(t_particle particle, double xc, double yc, double radius,
     if (REACTION_DIFFUSION) cont = draw_special_particle(particle, xc1, yc1, radius, angle, nsides, rgb, 1);    
    
     if ((particle.interaction == I_LJ_QUADRUPOLE)||(particle.interaction == I_LJ_DIPOLE)||(particle.interaction == I_VICSEK)||(particle.interaction == I_VICSEK_REPULSIVE)||(particle.interaction == I_VICSEK_SPEED)||(particle.interaction == I_VICSEK_SHARK)) 
-        draw_colored_rhombus(xc1, yc1, radius, angle + APOLY*PID, rgb);
+    {
+        if ((SPHERE)&&(DRAW_ELLIPSES_ON_SPHERE))
+        draw_colored_rhombus_deformed(xc1, yc1, radius/(sin(yc1) + SIN_THETA_REG), radius, angle + APOLY*PID, rgb);
+        else draw_colored_rhombus(xc1, yc1, radius, angle + APOLY*PID, rgb);
+    }
     else if (particle.interaction == I_SEGMENT)
         draw_colored_rotated_rect(xc1, yc1, particle.radius, 0.1*particle.radius, angle + APOLY*PID, rgb);
     else if (particle.interaction == I_SEGMENT_CHARGED)
@@ -8715,7 +8838,7 @@ void draw_one_particle(t_particle particle, double xc, double yc, double radius,
     /* draw crosses/bars on charged particles */
 //     if (TWO_TYPES)
     {
-        if ((DRAW_CROSS)&&(particle.charge > 0.0))
+        if ((DRAW_CROSS)&&((particle.charge > 0.0)||(particle.type == 1)))
         {
             pradius = particle.radius;
             if (ROTATION) 
@@ -8761,7 +8884,11 @@ void draw_one_particle(t_particle particle, double xc, double yc, double radius,
     if (REACTION_DIFFUSION) cont = draw_special_particle(particle, xc1, yc1, radius, angle, nsides, rgb, 0);
 
     if ((particle.interaction == I_LJ_QUADRUPOLE)||(particle.interaction == I_LJ_DIPOLE)||(particle.interaction == I_VICSEK)||(particle.interaction == I_VICSEK_REPULSIVE)||(particle.interaction == I_VICSEK_SPEED)||(particle.interaction == I_VICSEK_SHARK)) 
-        draw_rhombus(xc1, yc1, radius, angle + APOLY*PID);
+    {
+        if ((SPHERE)&&(DRAW_ELLIPSES_ON_SPHERE))
+            draw_rhombus_deformed(xc1, yc1, radius/(sin(yc1) + SIN_THETA_REG), radius, angle + APOLY*PID);
+        else draw_rhombus(xc1, yc1, radius, angle + APOLY*PID);
+    }
     else if (particle.interaction == I_SEGMENT)
         draw_rotated_rect(xc1, yc1, particle.radius, 0.1*particle.radius, angle + APOLY*PID);
     else if (particle.interaction == I_SEGMENT_CHARGED)
@@ -9042,7 +9169,8 @@ void color_background(t_particle particle[NMAXCIRCLES], t_obstacle obstacle[NMAX
 /* color background according to particle properties */
 /* OBSOLETE - replaced by compute_background_color and draw_background */
 {
-    int i, j, k, n, p, q, m, nnb, number, avrg_fact, obs;
+    int i, j, k, n, p, q, m, nnb, number, avrg_fact, obs, maxtype, max;
+    int ntypes[10];
     double rgb[3], hue, value, p1, p2, pp1, pp2, oldhue, valx, valy, lum;
     static int first = 1, counter = 0;
     static double area_factor;
@@ -9347,7 +9475,34 @@ void color_background(t_particle particle[NMAXCIRCLES], t_obstacle obstacle[NMAX
                     hsl_to_rgb_palette(hue, 0.9, 0.5, rgb, COLOR_PALETTE_CURRENT);
                     break;
                 }
-                
+                case (BG_TYPE):
+                {
+                    for (q=0; q<10; q++) ntypes[q] = 0;
+                    nnb = hashgrid[n].nneighb;
+                    for (q=0; q<nnb; q++)
+                    {
+                        m = hashgrid[n].neighbour[q];
+                        for (k=0; k<hashgrid[m].number; k++)
+                        {
+                            p = hashgrid[m].particles[k];
+                            ntypes[particle[p].type]++;
+                        }
+                    }
+                    
+                    /* find predominant type */
+                    maxtype = 0;
+                    max = 0;
+                    for (q=0; q<10; q++)
+                        if (ntypes[q] > max)
+                        {
+                            maxtype = q;
+                            max = ntypes[q];
+                        }
+                    
+                    hue = type_hue(maxtype);
+                    hsl_to_rgb(hue, 0.9, 0.3, rgb);
+                    break;
+                }
             }
             if (DOUBLE_MOVIE)
             {
@@ -9488,11 +9643,11 @@ void draw_particles(t_particle particle[NMAXCIRCLES], t_cluster cluster[NMAXCIRC
     
     printf("Drawing particles\n");
 //     if (!TRACER_PARTICLE) blank();
-    if (plot == P_NOPARTICLE) blank();
+    if ((plot == P_NOPARTICLE)&&(!DRAW_VORONOI_CELLS)) blank();
     
 //     if ((COLOR_BACKGROUND)&&(bg_color > 0)) color_background(particle, bg_color, hashgrid);
 //     else 
-    if ((!TRACER_PARTICLE)&&(!COLOR_BACKGROUND)&&(!DRAW_OBSTACLE_LINKS)&&(!FILL_OBSTACLE_TRIANGLES)&&(!REACTION_DIFFUSION)) blank();
+    if ((!TRACER_PARTICLE)&&(!COLOR_BACKGROUND)&&(!DRAW_OBSTACLE_LINKS)&&(!FILL_OBSTACLE_TRIANGLES)&&(!REACTION_DIFFUSION)&&(!DRAW_VORONOI_CELLS)) blank();
     
 //     printf("Drawing particles 1\n");
     glColor3f(1.0, 1.0, 1.0);
@@ -9649,6 +9804,11 @@ void draw_particles(t_particle particle[NMAXCIRCLES], t_cluster cluster[NMAXCIRC
                 break;
             }
             case (I_POLYGON_ALIGN): 
+            {
+                nsides = NPOLY;
+                break;
+            }
+            case (I_POLYGON_CHARGED_ALIGN): 
             {
                 nsides = NPOLY;
                 break;
@@ -10156,9 +10316,38 @@ void draw_container(double xmin, double xmax, t_obstacle obstacle[NMAXOBSTACLES]
             draw_line(segment[i].x1 - xtrack, segment[i].y1 - ytrack, segment[i].x2 - xtrack, segment[i].y2 - ytrack);
         }
         
+        if (COLOR_SEGMENTS)
+        {
+            if (SEGMENT_PATTERN == S_TREES_B)
+            {
+                /* trees */
+                glColor3f(0.18, 0.54, 0.38);
+                for (i=0; i<NTREES; i++)
+                {
+                    glBegin(GL_TRIANGLE_FAN);
+                    x = 0.1*segment[15*i].x1 + 0.9*segment[15*i+7].x1;
+                    y = 0.1*segment[15*i].y1 + 0.9*segment[15*i+7].y1;
+                    glVertex2d(x,y);
+                    for (j=0; j<15; j++)
+                        glVertex2d(segment[15*i+j].x1, segment[15*i+j].y1);
+                    glVertex2d(segment[15*i].x1, segment[15*i].y1);
+                    glEnd();
+                }
+                
+                /* mountain */
+                glColor3f(0.35, 0.40, 0.41);
+                glBegin(GL_TRIANGLE_FAN);
+                glVertex2d(0.5*(XMIN+XMAX), YMIN);
+                for (i=15*NTREES; i<nsegments; i++)
+                    glVertex2d(segment[i].x1, segment[i].y1);
+                glEnd();
+            }
+        }
+        
         /* draw conveyor belt */
         if (ADD_CONVEYOR_FORCE) for (i=0; i<nbelts;i++)
         {
+            glColor3f(1.0, 1.0, 1.0);
             bwidth = conveyor_belt[i].width;
             r = 0.7*bwidth;
             tx = conveyor_belt[i].tx;
@@ -10785,7 +10974,8 @@ void print_parameters(t_lj_parameters params, short int left, double pressure[N_
     {
         erase_area_hsl(xmid, y + 0.025*scale, 0.22*scale, 0.05*scale, 0.0, 0.9, 0.0);
         glColor3f(1.0, 1.0, 1.0);
-        sprintf(message, "Gravity %.2f", params.gravity/GRAVITY);
+        if (GRAVITY > 0.0) sprintf(message, "Gravity %.2f", params.gravity/GRAVITY);
+        else sprintf(message, "Gravity %.2f", params.gravity/GRAVITY_X);
         write_text(xmidtext, y, message);
         y -= 0.1;
     } 
@@ -12327,6 +12517,7 @@ int twotype_config(int i, t_particle particle[NMAXCIRCLES])
             switch (CIRCLE_PATTERN) {
                 case (C_SQUARE): return((i%NGRIDY + i/NGRIDY)%2 == 0);
                 case (C_HEX): return(i%2 == 0);
+                case (C_HEX_RAND): return(i%2 == 0);
                 default: return(i%2 == 0);
             }
         }
@@ -12346,7 +12537,7 @@ t_segment segment[NMAXSEGMENTS], t_molecule molecule[NMAXCIRCLES])
 /* initialize all particles, obstacles, and the hashgrid */
 {
     int i, j, k, n, type, nactive = 0, hashcell;
-    double x, y, h, xx, yy, rnd, angle, dx, dy, mratio;
+    double x, y, h, xx, yy, rnd, angle, dx, dy, mratio, a, b;
     
     printf("Initializing configuration\n");
     
@@ -12787,7 +12978,17 @@ t_segment segment[NMAXSEGMENTS], t_molecule molecule[NMAXCIRCLES])
             }
             case (IC_LAYERS):
             {
-                if (particle[i].yc > (1.0 - TYPE_PROPORTION)*YMAX + TYPE_PROPORTION*YMIN + 0.5*LAMBDA)
+                if (SPHERE)
+                {
+                    a = acos(2.0*TYPE_PROPORTION - 1.0);
+                    b = a;
+                }
+                else
+                {
+                    a = (1.0 - TYPE_PROPORTION)*YMAX + TYPE_PROPORTION*YMIN + 0.5*LAMBDA;
+                    b = (1.0 - TYPE_PROPORTION)*YMAX + TYPE_PROPORTION*YMIN;
+                }
+                if (particle[i].yc > a)
                 {
                     particle[i].type = 1;
                     particle[i].radius = MU;
@@ -12795,7 +12996,7 @@ t_segment segment[NMAXSEGMENTS], t_molecule molecule[NMAXCIRCLES])
                     particle[i].mass_inv = 1.0/PARTICLE_MASS;
                     particle[i].charge = CHARGE;
                 }
-                else if (particle[i].yc < (1.0 - TYPE_PROPORTION)*YMAX + TYPE_PROPORTION*YMIN) 
+                else if (particle[i].yc < b) 
                 {
                     particle[i].type = 2;
                     particle[i].radius = MU_B;
@@ -12833,6 +13034,33 @@ t_segment segment[NMAXSEGMENTS], t_molecule molecule[NMAXCIRCLES])
                     particle[i].mass_inv = 1.0/PARTICLE_MASS_B;
                     particle[i].charge = CHARGE_B;
                 }
+                break;
+            }
+            case (IC_RD_TYPES_LAYERS):
+            {
+                if (SPHERE)
+                {
+                    type = 1 + (int)((double)RD_TYPES*0.5*(1.0 - cos(particle[i].yc)));
+                }
+                else
+                {
+                    type = 1 + (int)((double)RD_TYPES*(particle[i].yc - YMIN)/(YMAX - YMIN));
+                }
+                particle[i].type = type;
+                particle[i].radius = MU;
+                particle[i].eq_dist = EQUILIBRIUM_DIST;
+                particle[i].mass_inv = 1.0/PARTICLE_MASS;
+                particle[i].charge = CHARGE;
+                break;
+            }
+            case (IC_RD_TYPES_VLAYERS):
+            {
+                type = 1 + (int)((double)RD_TYPES*(particle[i].xc - XMIN)/(XMAX - XMIN));
+                particle[i].type = type;
+                particle[i].radius = MU;
+                particle[i].eq_dist = EQUILIBRIUM_DIST;
+                particle[i].mass_inv = 1.0/PARTICLE_MASS;
+                particle[i].charge = CHARGE;
                 break;
             }
             case (IC_BZ):
@@ -12958,36 +13186,66 @@ t_segment segment[NMAXSEGMENTS], t_molecule molecule[NMAXCIRCLES])
 }
 
 
-int add_particles(t_particle particle[NMAXCIRCLES], double px[NMAXCIRCLES], double py[NMAXCIRCLES], int nadd_particle, int type, t_molecule molecule[NMAXCIRCLES], 
-int tracer_n[N_TRACER_PARTICLES], int time)
-/* add several particles to the system */
+void generate_add_particle(double *x, double *y)
+/* generate random particle */
 {
-    static int i = 0;
-    double x, y, r, phi; 
-    
-    printf("Adding a particle\n\n");
+    double r, phi;
     
     switch (ADD_REGION) {
         case (ADD_RECTANGLE) :
         {
-            x = ADDXMIN + (ADDXMAX - ADDXMIN)*(double)rand()/(double)RAND_MAX;
-            y = ADDYMIN + (ADDYMAX - ADDYMIN)*(double)rand()/(double)RAND_MAX;
+            *x = ADDXMIN + (ADDXMAX - ADDXMIN)*(double)rand()/(double)RAND_MAX;
+            *y = ADDYMIN + (ADDYMAX - ADDYMIN)*(double)rand()/(double)RAND_MAX;
             break;
         }
         case (ADD_RING) :
         {
             r = ADDRMIN + (ADDRMAX - ADDRMIN)*(double)rand()/(double)RAND_MAX;
             phi = DPI*(double)rand()/(double)RAND_MAX;
-            x = r*cos(phi);
-            y = r*sin(phi);
+            *x = r*cos(phi);
+            *y = r*sin(phi);
             break;
         }
     }
+}
+
+int add_particles(t_particle particle[NMAXCIRCLES], double px[NMAXCIRCLES], double py[NMAXCIRCLES], int nadd_particle, int type, t_molecule molecule[NMAXCIRCLES], 
+int tracer_n[N_TRACER_PARTICLES], int time)
+/* add several particles to the system */
+{
+    int success = 0, trial = 0;
+    static int i = 0;
+    double x, y, r, phi; 
     
-    printf("Added a particle at (%.5lg, %.5lg)\n\n\n", x, y);
-    fprintf(lj_log, "Added a particle at (%.5lg, %.5lg)\n\n\n", x, y);
+    printf("Adding a particle\n\n");
     
-    add_particle(x, y, V_INITIAL_ADD, 0.0, PARTICLE_ADD_MASS, type, particle, 0, time);
+//     switch (ADD_REGION) {
+//         case (ADD_RECTANGLE) :
+//         {
+//             x = ADDXMIN + (ADDXMAX - ADDXMIN)*(double)rand()/(double)RAND_MAX;
+//             y = ADDYMIN + (ADDYMAX - ADDYMIN)*(double)rand()/(double)RAND_MAX;
+//             break;
+//         }
+//         case (ADD_RING) :
+//         {
+//             r = ADDRMIN + (ADDRMAX - ADDRMIN)*(double)rand()/(double)RAND_MAX;
+//             phi = DPI*(double)rand()/(double)RAND_MAX;
+//             x = r*cos(phi);
+//             y = r*sin(phi);
+//             break;
+//         }
+//     }
+//     generate_add_particle(&x, &y);
+    
+    while ((!success)&&(trial < N_ADD_TRIALS))
+    {
+        generate_add_particle(&x, &y);
+        printf("Trial %i, generated a particle at (%.5lg, %.5lg)\n\n\n", trial, x, y);
+        fprintf(lj_log, "Trial %i, generated a particle at (%.5lg, %.5lg)\n\n\n", trial, x, y);
+        
+        success = add_particle(x, y, V_INITIAL_ADD, 0.0, PARTICLE_ADD_MASS, type, particle, 1, time);
+        trial++;
+    }
     
     printf("Particle number %i\n", ncircles-1);
     
@@ -13002,7 +13260,8 @@ int tracer_n[N_TRACER_PARTICLES], int time)
 //         add_particle(x, y, 5.0*V_INITIAL*(double)rand()/RAND_MAX, 10.0*V_INITIAL, PARTICLE_MASS, type, particle);        
 
     particle[ncircles - 1].eq_dist = EQUILIBRIUM_DIST;
-    particle[ncircles - 1].thermostat = 1;
+    if (UNCOUPLE_ADDED_FROM_THERMOSTAT) particle[ncircles - 1].thermostat = 0;
+    else particle[ncircles - 1].thermostat = 1;
     px[ncircles - 1] = particle[ncircles - 1].vx;
     py[ncircles - 1] = particle[ncircles - 1].vy;
     
@@ -13050,6 +13309,32 @@ int tracer_n[N_TRACER_PARTICLES], int time)
 //     x = BCXMIN + (BCXMAX - BCXMIN)*(double)rand()/(double)RAND_MAX;
 //     y = YMAX + 0.5*(BCYMAX - YMAX)*(double)rand()/(double)RAND_MAX;
     
+}
+
+int remove_particles(t_particle particle[NMAXCIRCLES])
+/* remove particle chosen randomly in specified region */
+{
+    int success = 0, trial = 0, i;
+    double x, y; 
+    
+    while ((!success)&&(trial < N_ADD_TRIALS))
+    {
+        i = rand()%ncircles;
+        x = particle[i].xc;
+        y = particle[i].yc;
+        fprintf(lj_log, "Trial %i, selected particle at (%.5lg, %.5lg) for removal\n\n\n", trial, x, y);
+        
+        success = ((particle[i].active)&&(x > ADDXMIN)&&(x < ADDXMAX)&&(y > ADDYMIN)&&(y < ADDYMAX));
+        trial++;
+    }
+    if (success) 
+    {
+        particle[i].active = 0; 
+        printf("Removing particle %i at (%.3lg, %.3lg)\n", i, x, y);
+        fprintf(lj_log, "Removing particle %i at (%.3lg, %.3lg)\n", i, x, y);
+    }
+    
+    return(success); 
 }
 
 
@@ -16542,7 +16827,22 @@ int update_types(t_particle particle[NMAXCIRCLES], t_molecule molecule[NMAXCIRCL
 {
     int i, j, k, n, n3, n4, p, type, atype, btype, oldncollisions, delta_n;
     short int reacted;
-    double distance, rnd, p1, p2, reac_dist;
+    short int reac_graph[21] = 
+        {2,4,5,
+         3,4,7,
+         4,6,1,
+         5,6,7,
+         6,2,3,
+         7,1,2,
+         1,3,5};
+//     {2,3,7,
+//      4,6,7,
+//      2,4,5,
+//      1,5,7,
+//      1,2,6,
+//      1,3,4,
+//      3,5,6};
+    double distance, rnd, p1, p2, reac_dist, dx, dy;
     static double inv_masses[RD_TYPES+1], radii[RD_TYPES+1];
     static int first = 1, repair_counter = 0;
     
@@ -16552,7 +16852,7 @@ int update_types(t_particle particle[NMAXCIRCLES], t_molecule molecule[NMAXCIRCL
         compute_radii(radii);
         first = 0;
     }
-    
+        
     if (EXOTHERMIC) oldncollisions = ncollisions;
     
     switch (RD_REACTION) {
@@ -16564,8 +16864,106 @@ int update_types(t_particle particle[NMAXCIRCLES], t_molecule molecule[NMAXCIRCL
                     k = particle[i].hashneighbour[j];
                     if ((particle[k].type == particle[i].type + 1)||((particle[i].type == RD_TYPES)&&(particle[k].type == 1)))
                     {
-                        distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
-                        if ((distance < EQUILIBRIUM_DIST)&&((double)rand()/RAND_MAX < REACTION_PROB))
+                        if (BOUNDARY_COND == BC_SPHERE)
+                        {
+                            dx = particle[i].deltax[j];
+                            dy = particle[i].deltay[j];
+                            distance = dist_sphere(particle[i].xc, particle[i].yc, particle[i].xc + dx, particle[i].yc + dy);
+                        }
+                        else distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
+                        if ((distance < EQUILIBRIUM_DIST*MU)&&((double)rand()/RAND_MAX < REACTION_PROB))
+                            particle[k].type = particle[i].type;
+                    }
+                }
+            return(0);
+        }
+        case (CHEM_RPSLZ): 
+        {
+            for (i=0; i<ncircles; i++)
+                for (j=0; j<particle[i].hash_nneighb; j++)
+                {
+                    k = particle[i].hashneighbour[j];
+                    atype = particle[i].type;
+                    btype = particle[k].type;
+                    if (((5 + btype - atype)%5 == 1)||((5 + btype - atype)%5 == 3))
+                    {
+                        if (BOUNDARY_COND == BC_SPHERE)
+                        {
+                            dx = particle[i].deltax[j];
+                            dy = particle[i].deltay[j];
+                            distance = dist_sphere(particle[i].xc, particle[i].yc, particle[i].xc + dx, particle[i].yc + dy);
+                        }
+                        else distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
+                        if ((distance < EQUILIBRIUM_DIST*MU)&&((double)rand()/RAND_MAX < REACTION_PROB))
+                            particle[k].type = particle[i].type;
+                    }
+                }
+            return(0);
+        }
+        case (CHEM_RPSLZ_ASYM): 
+        {
+            for (i=0; i<ncircles; i++)
+                for (j=0; j<particle[i].hash_nneighb; j++)
+                {
+                    k = particle[i].hashneighbour[j];
+                    atype = particle[i].type;
+                    btype = particle[k].type;
+                    if ((5 + btype - atype)%5 == 1)
+                    {
+                        if (BOUNDARY_COND == BC_SPHERE)
+                        {
+                            dx = particle[i].deltax[j];
+                            dy = particle[i].deltay[j];
+                            distance = dist_sphere(particle[i].xc, particle[i].yc, particle[i].xc + dx, particle[i].yc + dy);
+                        }
+                        else distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
+                        if ((distance < EQUILIBRIUM_DIST*MU)&&((double)rand()/RAND_MAX < REACTION_PROB))
+                            particle[k].type = particle[i].type;
+                    }
+                }
+            return(0);
+        }
+        case (CHEM_TWO_UNDECIDED):
+        {
+            for (i=0; i<ncircles; i++)
+                for (j=0; j<particle[i].hash_nneighb; j++)
+                {
+                    k = particle[i].hashneighbour[j];
+                    atype = particle[i].type-1;
+                    btype = particle[k].type;
+                    if ((reac_graph[3*atype] == btype)||(reac_graph[3*atype+1] == btype)||(reac_graph[3*atype+2] == btype))
+                    {
+                        if (BOUNDARY_COND == BC_SPHERE)
+                        {
+                            dx = particle[i].deltax[j];
+                            dy = particle[i].deltay[j];
+                            distance = dist_sphere(particle[i].xc, particle[i].yc, particle[i].xc + dx, particle[i].yc + dy);
+                        }
+                        else distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
+                        if ((distance < EQUILIBRIUM_DIST*MU)&&((double)rand()/RAND_MAX < REACTION_PROB))
+                            particle[k].type = particle[i].type;
+                    }
+                }
+            return(0);
+        }
+        case (CHEM_TWO_UNDECIDED_B):
+        {
+            for (i=0; i<ncircles; i++)
+                for (j=0; j<particle[i].hash_nneighb; j++)
+                {
+                    k = particle[i].hashneighbour[j];
+                    atype = particle[i].type-1;
+                    btype = particle[k].type;
+                    if ((reac_graph[3*atype] == btype)||(reac_graph[3*atype+1] == btype)||(reac_graph[3*atype+2] == btype))
+                    {
+                        if (BOUNDARY_COND == BC_SPHERE)
+                        {
+                            dx = particle[i].deltax[j];
+                            dy = particle[i].deltay[j];
+                            distance = dist_sphere(particle[i].xc, particle[i].yc, particle[i].xc + dx, particle[i].yc + dy);
+                        }
+                        else distance  = module2(particle[i].deltax[j], particle[i].deltay[j]);
+                        if ((distance < EQUILIBRIUM_DIST*MU)&&((double)rand()/RAND_MAX < REACTION_PROB))
                             particle[k].type = particle[i].type;
                     }
                 }
@@ -17865,7 +18263,7 @@ void draw_particle_nb_plot(int *particle_numbers, int i)
 {
     int j, type, power;
     char message[100];
-    static double xmin, xmax, ymin, ymax, xmid, ymid, dx, dy, plotxmin, plotxmax, plotymin, plotymax;
+    static double xmin, xmax, ymin, ymax, xmid, ymid, dx, dy, plotxmin, plotxmax, plotymin, plotymax, textxmin, textspacing;
     double pos[2], x1, y1, x2, y2, rgb[3];
     static int second = 2, gshift = INITIAL_TIME + NSTEPS, nmax, ygrad, largewin;
     
@@ -17877,6 +18275,8 @@ void draw_particle_nb_plot(int *particle_numbers, int i)
             xmax = 2.0 - 0.05;
             ymin = 1.0 - 0.8;
             ymax = 1.0 - 0.05;
+            textxmin = xmax - 0.35;
+            textspacing = 0.04;
         }
         else
         {
@@ -17884,6 +18284,8 @@ void draw_particle_nb_plot(int *particle_numbers, int i)
             xmax = XMAX - 0.05;
             ymin = YMAX - 1.0;
             ymax = YMAX - 0.05;
+            textxmin = xmax - 0.5;
+            textspacing = 0.06;
         }
         
         xmid = 0.5*(xmin + xmax);
@@ -17939,7 +18341,7 @@ void draw_particle_nb_plot(int *particle_numbers, int i)
 //         write_size_text(xmax - 0.5, ymax - 0.04 - 0.06*(double)type, message, largewin);
 //         if (largewin) write_text(xmax - 0.5, ymax - 0.1 - 0.1*(double)type, message);
 //         else 
-        write_text_fixedwidth(xmax - 0.5, ymax - 0.06*(double)type, message);
+        write_text_fixedwidth(textxmin, ymax - textspacing*(double)type, message);
     }
     
     glColor3f(1.0, 1.0, 1.0);
@@ -18613,6 +19015,287 @@ int wrap_particles(t_particle particle[NMAXCIRCLES], t_molecule molecule[NMAXCIR
     }
 }
 
+
+int compute_voronoi_cells(t_particle particle[NMAXCIRCLES], int ncircles, t_point vpoint[NMAXVPOINTS], t_vvertex vertex[NMAXVPOINTS], t_voronoi_cell vcell[NMAXVPOINTS], t_half_edge vedge[NMAXVPERCELL*NMAXVPOINTS], short int *error, int *nvertices)
+{
+    int i, n = 0, k;
+    double omega, shift = 0.001, boundary_distance = 0.1, dx, dy;
+    
+    i = 0;
+    particle[0].active = 1;
+//     i = 1;
+//     printf("initialising vpoint from %i particles\n", ncircles);
+    while ((n < NMAXVPOINTS)&&(i < ncircles)) 
+    {
+        if (particle[i].active)
+        {
+            vpoint[n].xc = particle[i].xc;
+            vpoint[n].yc = particle[i].yc;
+            vpoint[n].site = i;
+//             printf("Added particle at (%.3lg, %.3lg)\n", vpoint[n].xc, vpoint[n].yc); 
+            particle[i].vcell = &vcell[n];
+//             particle[i].has_twin = 0; 
+            particle[i].ntwins = 0; 
+            n++;
+            
+            if (BOUNDARY_COND == BC_PERIODIC)
+            {
+                /* add translated copies of particles */
+                dx = BCXMAX - BCXMIN;
+                dy = BCYMAX - BCYMIN;
+                if (particle[i].xc < BCXMIN + VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = particle[i].xc + dx;
+                    vpoint[n].yc = particle[i].yc;
+//                     printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                    k = particle[i].ntwins;
+                    particle[i].twin_vcell[k] = &vcell[n];
+                    particle[i].ntwins++;
+                    n++;
+                    /* corners */
+                    if (particle[i].yc < BCYMIN + VORONOI_BC_PADDING)
+                    {
+                        vpoint[n].xc = particle[i].xc + dx + 1.0e-10;
+                        vpoint[n].yc = particle[i].yc + dy;
+//                         printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                        k = particle[i].ntwins;
+                        particle[i].twin_vcell[k] = &vcell[n];
+                        particle[i].ntwins++;
+                        n++;
+                    }
+                    else if (particle[i].yc > BCYMAX - VORONOI_BC_PADDING)
+                    {
+                        vpoint[n].xc = particle[i].xc + dx + 1.0e-10;
+                        vpoint[n].yc = particle[i].yc - dy;
+//                         printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                        k = particle[i].ntwins;
+                        particle[i].twin_vcell[k] = &vcell[n];
+                        particle[i].ntwins++;
+                        n++;
+                    }
+                }
+                else if (particle[i].xc > BCXMAX - VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = particle[i].xc - dx;
+                    vpoint[n].yc = particle[i].yc;
+//                     printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                    k = particle[i].ntwins;
+                    particle[i].twin_vcell[k] = &vcell[n];
+                    particle[i].ntwins++;
+                    n++;
+                    /* corners */
+                    if (particle[i].yc < BCYMIN + VORONOI_BC_PADDING)
+                    {
+                        vpoint[n].xc = particle[i].xc - dx + 1.0e-10;
+                        vpoint[n].yc = particle[i].yc + dy;
+//                         printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                        k = particle[i].ntwins;
+                        particle[i].twin_vcell[k] = &vcell[n];
+                        particle[i].ntwins++;
+                        n++;
+                    }
+                    else if (particle[i].yc > BCYMAX - VORONOI_BC_PADDING)
+                    {
+                        vpoint[n].xc = particle[i].xc - dx + 1.0e-10;
+                        vpoint[n].yc = particle[i].yc - dy;
+//                         printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                        k = particle[i].ntwins;
+                        particle[i].twin_vcell[k] = &vcell[n];
+                        particle[i].ntwins++;
+                        n++;
+                    }
+                }
+                if (particle[i].yc < BCYMIN + VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = particle[i].xc + 1.0e-10;
+                    vpoint[n].yc = particle[i].yc + dy;
+//                     printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                    k = particle[i].ntwins;
+                    particle[i].twin_vcell[k] = &vcell[n];
+                    particle[i].ntwins++;
+                    n++;
+                }
+                else 
+                    if (particle[i].yc > BCYMAX - VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = particle[i].xc + 1.0e-10;
+                    vpoint[n].yc = particle[i].yc - dy;
+//                     printf("Added particle at (%.4lg, %.4lg)\n", vpoint[n].xc, vpoint[n].yc);
+                    k = particle[i].ntwins;
+                    particle[i].twin_vcell[k] = &vcell[n];
+                    particle[i].ntwins++;
+                    n++;
+                }
+            }
+            else
+            {
+                /* add "ghost" particles for boundary conditions */
+                if (particle[i].xc < BCXMIN + VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = 2.0*BCXMIN - particle[i].xc - boundary_distance;
+                    vpoint[n].yc = shift + particle[i].yc;
+                    n++;
+                }
+                else if (particle[i].xc > BCXMAX - VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = 2.0*BCXMAX - particle[i].xc + boundary_distance;
+                    vpoint[n].yc = -shift + particle[i].yc;
+                    n++;
+                }
+                if (particle[i].yc < BCYMIN + VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = shift + particle[i].xc;
+                    vpoint[n].yc = 2.0*BCYMIN - particle[i].yc - boundary_distance;
+                    n++;
+                }
+                else if (particle[i].yc > BCYMAX - VORONOI_BC_PADDING)
+                {
+                    vpoint[n].xc = -shift + particle[i].xc;
+                    vpoint[n].yc = 2.0*BCYMAX - particle[i].yc + boundary_distance;
+                    n++;
+                }
+            }
+        }
+//         else printf("particle %i is not active\n", i); 
+        i++;
+    }
+//     printf("Added %i 'ghost' points\n", n - ncircles); 
+    
+    /* add extra points outside domain */
+    omega = DPI/(double)VORONOI_GHOST_CELLS;
+    for (i=0; i<VORONOI_GHOST_CELLS; i++)
+    {
+        vpoint[n].xc = 10.0*cos((double)i*omega) + omega*(double)rand()/RAND_MAX;
+        vpoint[n].yc = 5.0*sin((double)i*omega) + omega*(double)rand()/RAND_MAX;
+        n++;
+    }
+    printf("Added %i 'ghost' points\n", n - ncircles); 
+    printf("In total: %i points\n", n); 
+    
+    /* add label, only needed for monitoring */
+    #pragma omp parallel for private(i)
+    for (i=0; i<n; i++)
+        vpoint[i].site = i;
+    
+    *nvertices = build_voronoi(vpoint, n, vertex, vcell, vedge, error);
+//     printf("error = %i\n", *error);
+    
+//     printf("[compute_voronoi_cells] Found %i vertices\n", *nvertices); 
+    
+    return(n); 
+//     return(nvertices); 
+}
+
+
+void draw_voronoi_cell(t_voronoi_cell cell)
+/* draw Voronoi tesselation */
+{
+    int i, e;
+    double xc, yc, x1, y1, x2, y2, r;
+    t_point *cell_center;
+    t_vvertex *cell_vertex;
+    t_half_edge *pe;
+//     static int counter = 0;
+    
+//     r = 0.3 + 0.05*(double)(cell.site%10);
+//     glColor3f(0.0, r, r);
+    
+//     printf("Cell color: (%.3lg, %.3lg, %.3lg)\n", 0.75*cell.r, 0.75*cell.g, 0.75*cell.b);
+    glColor3f(0.75*cell.r, 0.75*cell.g, 0.75*cell.b);
+    
+    if (cell.nvertices > 1)
+//     if (0)
+    {
+        cell_center = cell.psite;
+        xc = cell_center->xc;
+        yc = cell_center->yc;
+        glBegin(GL_TRIANGLE_FAN);
+        glVertex2d(xc, yc);
+        for (i=0; i<cell.nvertices; i++)
+        {
+            cell_vertex = cell.pvertex[i];
+            x1 = cell_vertex->xc;
+            y1 = cell_vertex->yc;
+            glVertex2d(x1, y1);
+        }
+        cell_vertex = cell.pvertex[0];
+        x1 = cell_vertex->xc;
+        y1 = cell_vertex->yc;
+        glVertex2d(x1, y1);
+        glVertex2d(xc, yc);
+        glEnd();
+    }
+        
+//         /* TEST */
+// //         glColor3f(1.0, 1.0, 1.0);
+// //         draw_circle(xc, yc, 1.5*MU, NSEG);
+// //         draw_circle(xc, yc, 1.5*MU, 4);
+//     }
+}
+
+void draw_voronoi_boundary(t_voronoi_cell cell)
+/* draw Voronoi tesselation */
+{
+    int i, e;
+    double xc, yc, x1, y1, x2, y2;
+    t_vvertex *cell_vertex;
+    
+    glColor3f(0.0, 0.0, 0.0);
+    glLineWidth(VBOUNDARY_WIDTH);
+    if (cell.nvertices > 1)
+    {
+        glBegin(GL_LINE_STRIP);
+        for (i=0; i<cell.nvertices; i++)
+        {
+            cell_vertex = cell.pvertex[i];
+            glVertex2d(cell_vertex->xc, cell_vertex->yc);
+        }
+        cell_vertex = cell.pvertex[0];
+        glVertex2d(cell_vertex->xc, cell_vertex->yc);
+        glEnd();
+    }
+}
+
+void draw_vertices(t_vvertex vertex[NMAXVPOINTS], int nvertices, t_point point[NMAXVPOINTS], short int circles)
+{
+    int i;
+    char message[50];
+    
+    glColor3f(1.0, 0.5, 1.0);
+    for (i=0; i<nvertices; i++) if (vertex[i].active)
+    {
+        if (circles) draw_circle_precomp(vertex[i].xc, vertex[i].yc, 0.01);
+        
+//         draw_line(vertex[i].xc, vertex[i].yc, point[vertex[i].p1].xc, point[vertex[i].p1].yc);
+//         draw_line(vertex[i].xc, vertex[i].yc, point[vertex[i].p2].xc, point[vertex[i].p2].yc);
+//         draw_line(vertex[i].xc, vertex[i].yc, point[vertex[i].p3].xc, point[vertex[i].p3].yc);
+        
+        draw_line(vertex[i].xc, vertex[i].yc, vertex[i].pp1->psite->xc, vertex[i].pp1->psite->yc);
+        draw_line(vertex[i].xc, vertex[i].yc, vertex[i].pp2->psite->xc, vertex[i].pp2->psite->yc);
+        draw_line(vertex[i].xc, vertex[i].yc, vertex[i].pp3->psite->xc, vertex[i].pp3->psite->yc);
+        
+//         sprintf(message, "%i", i);
+//         write_text(vertex[i].xc + 0.02, vertex[i].yc, message);
+    }
+    
+}
+
+void draw_all_voronoi_cells(t_voronoi_cell cell[NMAXVPOINTS], int nvpoints)
+{
+    int i;
+    
+    blank();
+    
+    printf("Drawing %i Voronoi cells\n", nvpoints); 
+    
+    for (i=0; i<nvpoints; i++)
+        draw_voronoi_cell(cell[i]);
+    for (i=0; i<nvpoints; i++)
+        draw_voronoi_boundary(cell[i]);
+}
+
+
+
 void draw_frame_2d(int i, int plot, int bg_color, int ncollisions, int traj_position, 
                 int traj_length, 
                 int wall, double pressure[N_PRESSURES], double pleft, double pright, 
@@ -18625,11 +19308,12 @@ void draw_frame_2d(int i, int plot, int bg_color, int ncollisions, int traj_posi
                 t_obstacle obstacle[NMAXOBSTACLES], t_segment segment[NMAXSEGMENTS], 
                 t_group_data *group_speeds, t_group_segments *segment_group, 
                 t_belt *conveyor_belt, int *tracer_n,
-                t_otriangle otriangle[NMAX_TRIANGLES_PER_OBSTACLE*NMAXOBSTACLES], t_ofacet ofacet[NMAXOBSTACLES], t_lj_sphere wsphere[NX_SPHERE*NY_SPHERE], t_absorber absorber[NMAX_ABSORBERS])
+                t_otriangle otriangle[NMAX_TRIANGLES_PER_OBSTACLE*NMAXOBSTACLES], t_ofacet ofacet[NMAXOBSTACLES], t_lj_sphere wsphere[NX_SPHERE*NY_SPHERE], t_absorber absorber[NMAX_ABSORBERS], t_voronoi_cell vcell[NMAXVPOINTS], int nvpoints, int nvertices)
 /* draw a movie frame */
 {
     printf("Drawing frame\n");
     
+//     printf("%i cells\n", nvpoints); 
     compute_all_particle_colors(particle, cluster, plot);
     if ((COLOR_BACKGROUND)&&(bg_color > 0)) 
     {
@@ -18641,6 +19325,11 @@ void draw_frame_2d(int i, int plot, int bg_color, int ncollisions, int traj_posi
             compute_background_color(particle, segment, obstacle, bg_color, hashgrid, wsphere);
             draw_background(particle, segment, obstacle, bg_color, hashgrid);
         }
+    }
+    if (DRAW_VORONOI_CELLS)
+    {
+        draw_all_voronoi_cells(vcell, nvpoints);
+//         draw_vertices(vertex, nvertices, vpoint, 0);
     }
     
 //     else if (!TRACER_PARTICLE) blank();
@@ -18681,7 +19370,7 @@ void draw_frame_3d(int i, int plot, int bg_color, int ncollisions, int traj_posi
                 t_group_data *group_speeds, t_group_segments *segment_group, 
                 t_belt *conveyor_belt, int *tracer_n,
                 t_otriangle otriangle[NMAX_TRIANGLES_PER_OBSTACLE*NMAXOBSTACLES], t_ofacet ofacet[NMAXOBSTACLES], t_lj_sphere wsphere[NX_SPHERE*NY_SPHERE], 
-                t_absorber absorber[NMAX_ABSORBERS])
+                t_absorber absorber[NMAX_ABSORBERS], t_voronoi_cell vcell[NMAXVPOINTS])
 /* draw a movie frame */
 {
 //     static int first;
@@ -18728,11 +19417,11 @@ void draw_frame(int i, int plot, int bg_color, int ncollisions, int traj_positio
                 t_group_data *group_speeds, t_group_segments *segment_group, 
                 t_belt *conveyor_belt, int *tracer_n,
                 t_otriangle otriangle[NMAX_TRIANGLES_PER_OBSTACLE*NMAXOBSTACLES], t_ofacet ofacet[NMAXOBSTACLES], t_lj_sphere wsphere[NX_SPHERE*NY_SPHERE], 
-                t_absorber absorber[NMAX_ABSORBERS])
+                t_absorber absorber[NMAX_ABSORBERS], t_voronoi_cell vcell[NMAXVPOINTS], int nvpoints, int nvertices)
 /* draw a movie frame */
 {
     if (DRAW_SPHERE) draw_frame_3d(i, plot, bg_color, ncollisions, traj_position,
-            traj_length, wall, pressure, pleft, pright, currents, particle_numbers, refresh, params, particle, cluster, collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+            traj_length, wall, pressure, pleft, pright, currents, particle_numbers, refresh, params, particle, cluster, collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell);
     else draw_frame_2d(i, plot, bg_color, ncollisions, traj_position, traj_length, 
-            wall, pressure, pleft, pright, currents, particle_numbers, refresh, params, particle, cluster, collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+            wall, pressure, pleft, pright, currents, particle_numbers, refresh, params, particle, cluster, collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell, nvpoints, nvertices);
 }

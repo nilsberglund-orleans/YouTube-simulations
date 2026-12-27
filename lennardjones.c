@@ -53,39 +53,39 @@
 #define WINWIDTH 	1760  /* window width */
 #define WINHEIGHT 	990   /* window height */
 
-#define XMIN 0.0
-#define XMAX 6.283185307	/* x interval */
-#define YMIN 0.0
-#define YMAX 3.141592654	/* y interval for 9/16 aspect ratio */
+#define XMIN -2.0
+#define XMAX 2.0	/* x interval */
+#define YMIN -1.125
+#define YMAX 1.125	/* y interval for 9/16 aspect ratio */
 
-#define INITXMIN 0.1
-#define INITXMAX 6.18	/* x interval for initial condition */
-#define INITYMIN 0.0
-#define INITYMAX 3.14	/* y interval for initial condition */
+#define INITXMIN -1.0
+#define INITXMAX 1.0	/* x interval for initial condition */
+#define INITYMIN -0.75
+#define INITYMAX 0.75	/* y interval for initial condition */
 
 #define THERMOXMIN -1.25
 #define THERMOXMAX 1.25	/* x interval for initial condition */
 #define THERMOYMIN 0.0
 #define THERMOYMAX 0.75	/* y interval for initial condition */
 
-#define ADDXMIN 0.1
-#define ADDXMAX 0.2	/* x interval for adding particles */
-#define ADDYMIN 1.57
-#define ADDYMAX 1.57	/* y interval for adding particles */
+#define ADDXMIN -1.95
+#define ADDXMAX -1.9	/* x interval for adding particles */
+#define ADDYMIN -0.1
+#define ADDYMAX 0.1	/* y interval for adding particles */
 #define ADDRMIN 2.0 
 #define ADDRMAX 2.1     /* r interval for adding particles */
 
-#define BCXMIN 0.0
-#define BCXMAX 6.283185307	/* x interval for boundary condition */
-#define BCYMIN 0.1
-#define BCYMAX 3.041592654	/* y interval for boundary condition */
+#define BCXMIN -2.0
+#define BCXMAX 2.0	/* x interval for boundary condition */
+#define BCYMIN -1.125
+#define BCYMAX 1.125	/* y interval for boundary condition */
 
 #define OBSXMIN -2.0
 #define OBSXMAX 2.0     /* x interval for motion of obstacle */
 #define OBSYMIN -1.125
 #define OBSYMAX 1.125     /* x interval for motion of obstacle */
 
-#define CIRCLE_PATTERN 81  /* pattern of circles, see list in global_ljones.c */
+#define CIRCLE_PATTERN 0  /* pattern of circles, see list in global_ljones.c */
 
 #define ADD_INITIAL_PARTICLES 0 /* set to 1 to add a second type of particles */
 #define CIRCLE_PATTERN_B 0  /* pattern of circles for additional particles */
@@ -107,8 +107,8 @@
 #define UNCOUPLE_MAXLENGTH 2.0      /* length at which bonds decouple */
 #define COUPLE_MINLENGTH 0.5        /* length at which bonds decouple */
 
-#define ADD_FIXED_SEGMENTS 0    /* set to 1 to add fixed segments as obstacles */
-#define SEGMENT_PATTERN 100    /* pattern of repelling segments, see list in global_ljones.c */
+#define ADD_FIXED_SEGMENTS 0   /* set to 1 to add fixed segments as obstacles */
+#define SEGMENT_PATTERN 281    /* pattern of repelling segments, see list in global_ljones.c */
 #define ROCKET_SHAPE 3        /* shape of rocket combustion chamber, see list in global_ljones.c */
 #define ROCKET_SHAPE_B 3      /* shape of second rocket */
 #define NOZZLE_SHAPE 6        /* shape of nozzle, see list in global_ljones.c */
@@ -117,33 +117,34 @@
 #define BELT_SPEED2 15.0   /* speed of second conveyor belt */
 #define BELT_SPEED3 6.0   /* speed of second conveyor belt */
 #define OBSTACLE_OMEGA 300.0  /* obstacle rotation speed */
+#define COLOR_SEGMENTS 1    /* color segment region, for certain segment types */
 
 #define TWO_TYPES 0         /* set to 1 to have two types of particles */
-#define TYPE_PROPORTION 0.3333333 /* proportion of particles of first type */
+#define TYPE_PROPORTION 0.9 /* proportion of particles of first type */
 #define TWOTYPE_CONFIG 0    /* choice of types, see TTC_ list in global_ljones.c */
-#define SYMMETRIZE_FORCE 1  /* set to 1 to symmetrize two-particle interaction, only needed if particles are not all the same */
+#define SYMMETRIZE_FORCE 0  /* set to 1 to symmetrize two-particle interaction, only needed if particles are not all the same */
 #define CENTER_PX 0         /* set to 1 to center horizontal momentum */
 #define CENTER_PY 0         /* set to 1 to center vertical momentum */
 #define CENTER_PANGLE 0     /* set to 1 to center angular momentum */
 
-#define INTERACTION 171        /* particle interaction, see list in global_ljones.c */
-#define INTERACTION_B 171      /* particle interaction for second type of particle, see list in global_ljones.c */
-#define SPIN_INTER_FREQUENCY 6.0 /* angular frequency of spin-spin interaction */
-#define SPIN_INTER_FREQUENCY_B 6.0 /* angular frequency of spin-spin interaction for second particle type */
+#define INTERACTION 1       /* particle interaction, see list in global_ljones.c */
+#define INTERACTION_B 1     /* particle interaction for second type of particle, see list in global_ljones.c */
+#define SPIN_INTER_FREQUENCY 2.0 /* angular frequency of spin-spin interaction */
+#define SPIN_INTER_FREQUENCY_B 2.0 /* angular frequency of spin-spin interaction for second particle type */
 #define MOL_ANGLE_FACTOR 1.0    /* rotation angle for P_MOL_ANGLE color scheme */
 
 #define P_PERCOL 0.25       /* probability of having a circle in C_RAND_PERCOL arrangement */
 #define NPOISSON 100        /* number of points for Poisson C_RAND_POISSON arrangement */
-#define PDISC_DISTANCE 5.0  /* minimal distance in Poisson disc process, controls density of particles */
+#define PDISC_DISTANCE 8.0  /* minimal distance in Poisson disc process, controls density of particles */
 #define PDISC_CANDIDATES 100 /* number of candidates in construction of Poisson disc process */
 #define RANDOM_POLY_ANGLE 0 /* set to 1 to randomize angle of polygons */
 
-#define LAMBDA 0.75	    /* parameter controlling the dimensions of domain */
-#define MU 0.022 	    /* parameter controlling radius of particles */
+#define LAMBDA 0.036	    /* parameter controlling the dimensions of domain */
+#define MU 0.015 	    /* parameter controlling radius of particles */
 #define MU_B 0.022          /* parameter controlling radius of particles of second type */
-#define MU_ADD 0.022        /* parameter controlling radius of added particles */
+#define MU_ADD 0.01         /* parameter controlling radius of added particles */
 #define MU_ADD_B 0.022      /* parameter controlling radius of added particles */
-#define NPOLY 6             /* number of sides of polygon */
+#define NPOLY 5             /* number of sides of polygon */
 #define APOLY 0.0           /* angle by which to turn polygon, in units of Pi/2 */ 
 #define AWEDGE 0.5          /* opening angle of wedge, in units of Pi/2 */ 
 #define MDEPTH 4            /* depth of computation of Menger gasket */
@@ -151,16 +152,16 @@
 #define MANDELLEVEL 1000    /* iteration level for Mandelbrot set */
 #define MANDELLIMIT 10.0    /* limit value for approximation of Mandelbrot set */
 #define FOCI 1              /* set to 1 to draw focal points of ellipse */
-#define NGRIDX 15           /* number of grid point for grid of disks */
-#define NGRIDY 15           /* number of grid point for grid of disks */
+#define NGRIDX 32           /* number of grid point for grid of disks */
+#define NGRIDY 20           /* number of grid point for grid of disks */
 #define EHRENFEST_RADIUS 0.9    /* radius of container for Ehrenfest urn configuration */
 #define EHRENFEST_WIDTH 0.035     /* width of tube for Ehrenfest urn configuration */
 #define TWO_CIRCLES_RADIUS_RATIO 0.8    /* ratio of radii for S_TWO_CIRCLES_EXT segment configuration */
 #define DAM_WIDTH 0.05       /* width of dam for S_DAM segment configuration */
 #define NOBSX 24
 #define NOBSY 14           /* obstacles for O_HEX obstacle pattern */
-#define NTREES 15           /* number of trees in S_TREES */
-#define OFSSET_TREES 0.5    /* vertical offset in S_TREES_B */
+#define NTREES 50           /* number of trees in S_TREES */
+#define OFSSET_TREES 0.0    /* vertical offset in S_TREES_B */
 #define SLOPE_TREES 0.015   /* slope in S_TREES_B (default: 0.3) */
 #define SLOPE_TREES_B 0.015   /* slope in S_TREES_B (default: 0.25) */
 
@@ -171,14 +172,15 @@
 
 /* Parameters for length and speed of simulation */
  
-#define NSTEPS 2200      /* number of frames of movie */
-#define NVID 80          /* number of iterations between images displayed on screen */
+#define NSTEPS 2500      /* number of frames of movie */
+#define NVID 50          /* number of iterations between images displayed on screen */
 #define NSEG 25          /* number of segments of boundary of circles */
-#define INITIAL_TIME 0     /* time after which to start saving frames */
+#define INITIAL_TIME 50     /* time after which to start saving frames */
 #define OBSTACLE_INITIAL_TIME 0     /* time after which to start moving obstacle */
 #define BOUNDARY_WIDTH 1    /* width of particle boundary */
 #define LINK_WIDTH 2        /* width of links between particles */
 #define CONTAINER_WIDTH 2   /* width of container boundary */
+#define VBOUNDARY_WIDTH 1.2   /* width of Voronoi cell boundary */
 
 #define PAUSE 1000         /* number of frames after which to pause */
 #define PSLEEP 1         /* sleep time during pause */
@@ -189,17 +191,17 @@
 
 /* Boundary conditions, see list in global_ljones.c */
 
-#define BOUNDARY_COND 30
+#define BOUNDARY_COND 1
 
 /* Plot type, see list in global_ljones.c  */
 
-#define PLOT 4
-#define PLOT_B 13        /* plot type for second movie */
+#define PLOT 13
+#define PLOT_B 26        /* plot type for second movie */
 
 /* Background color depending on particle properties */
 
 #define COLOR_BACKGROUND 0  /* set to 1 to color background */
-#define BG_COLOR 2          /* type of background coloring, see list in global_ljones.c */
+#define BG_COLOR 14         /* type of background coloring, see list in global_ljones.c */
 #define BG_COLOR_B 3        /* type of background coloring, see list in global_ljones.c */
 #define OBSTACLE_COLOR 0    /* type of obstacle, see OC_ in global_ljones.c */
 #define SHADE_BG_COLOR_2D 1 /* set to 1 to shade BG color, for option BG_POTENTIAL */
@@ -236,6 +238,7 @@
 #define COLOR_PALETTE_ANGULAR_MOMENTUM 17   /* Color palette for angular momentum */
 #define COLOR_PALETTE_CURRENT 17      /* Color palette for current */
 #define COLOR_PALETTE_POTENTIAL 11    /* Color palette for direction representation */
+#define COLOR_PALETTE_INERTIA 17       /* Color palette for inertia representation */
 #define COLOR_HUE_CLUSTER_SELECTED 90.0    /* Color hue for selected cluster */
 #define COLOR_HUE_CLUSTER_NOT_SELECTED 220.0    /* Color hue for selected cluster */
 
@@ -256,7 +259,7 @@
 #define HUEAMP -50.0      /* amplitude of variation of hue for color scheme C_HUE */
 #define COLOR_HUESHIFT 1.0     /* shift in color hue (for some cyclic palettes) */
 
-#define PRINT_PARAMETERS 1  /* set to 1 to print certain parameters */
+#define PRINT_PARAMETERS 0  /* set to 1 to print certain parameters */
 #define PRINT_TEMPERATURE 0 /* set to 1 to print current temperature */
 #define PRINT_ANGLE 0               /* set to 1 to print obstacle orientation */
 #define PRINT_OMEGA 0               /* set to 1 to print angular speed */
@@ -275,21 +278,21 @@
 #define PARTICLE_HUE_MIN 359.0      /* color of original particle */
 #define PARTICLE_HUE_MAX 0.0        /* color of saturated particle */
 #define PARTICLE_EMIN 0.0           /* energy of particle with coolest color */
-#define PARTICLE_EMAX 100000.0        /* energy of particle with hottest color */
+#define PARTICLE_EMAX 10000.0        /* energy of particle with hottest color */
 #define PARTICLE_DMIN 200.0         /* energy of particle with largest local density */
 #define PARTICLE_DMAX 500.0         /* energy of particle with largest local density */
 #define SEGMENT_HUE_MIN 275.0       /* color of original segment */
 #define SEGMENT_HUE_MAX 30.0        /* color of saturated segment */
-#define OBSTACLE_EMAX 1000000.0         /* energy of obstacle with hottest color */
+#define OBSTACLE_EMAX 1500.0        /* energy of obstacle with hottest color */
 #define OBSTACLE_VMAX 4.0           /* speed of obstacle with largest luminosity */
 #define HUE_TYPE0 280.0      /* hue of particles of type 0 */
 #define HUE_TYPE1 70.0       /* hue of particles of type 1 */
-#define HUE_TYPE2 100.0      /* hue of particles of type 2 */
-#define HUE_TYPE3 140.0      /* hue of particles of type 3 */
+#define HUE_TYPE2 350.0      /* hue of particles of type 2 */
+#define HUE_TYPE3 280.0      /* hue of particles of type 3 */
 #define HUE_TYPE4 180.0       /* hue of particles of type 4 */
-#define HUE_TYPE5 220.0       /* hue of particles of type 5 */
-#define HUE_TYPE6 260.0      /* hue of particles of type 6 */
-#define HUE_TYPE7 300.0      /* hue of particles of type 7 */
+#define HUE_TYPE5 120.0       /* hue of particles of type 5 */
+#define HUE_TYPE6 150.0      /* hue of particles of type 6 */
+#define HUE_TYPE7 100.0      /* hue of particles of type 7 */
 #define HUE_TYPE8 330.0      /* hue of particles of type 7 */
 #define BG_LOG_EKIN_SHIFT 1.0    /* constant in BG_LOG_EKIN background color scheme */
 #define BG_FORCE_SLOPE 1.0e-6    /* constant in BG_FORCE backgound color scheme */
@@ -297,6 +300,9 @@
 #define BG_POTENTIAL_SLOPE 50.0  /* constant in BG_POTENTIAL background color scheme */
 #define CHARGE_HUE_RANGE 0.5    /* range of charge colors */
 #define PARTICLE_LMAX 1.5e4     /* angular momentum particle with brightest color */
+#define VORONOI_AREA_SLOPE 2.5  /* sensitivity of color to Voronoi cell area */
+#define VORONOI_EXC_SLOPE 5.0   /* sebsitivity of color to Voronoi cell excentricity */
+#define VORONOI_INERTIA_SLOPE 4.0   /* sebsitivity of color to Voronoi cell "iniertia" */
 
 #define RANDOM_RADIUS 0          /* set to 1 for random particle radius */
 #define RANDOM_RADIUS_MIN 0.4    /* min of random particle radius (default 0.75) */
@@ -305,28 +311,28 @@
 #define ADAPT_DAMPING_TO_RADIUS 0.0   /* set to positive value to for friction prop to power of radius */
 #define ADAPT_DAMPING_FACTOR 0.0    /* factor by which damping is adapted to radius */
 #define DT_PARTICLE 2.0e-6    /* time step for particle displacement */
-#define KREPEL 600.0            /* constant in repelling force between particles */
-#define EQUILIBRIUM_DIST 2.5    /* Lennard-Jones equilibrium distance */
-#define EQUILIBRIUM_DIST_B 2.5  /* Lennard-Jones equilibrium distance for second type of particle */
+#define KREPEL 10.0          /* constant in repelling force between particles */
+#define EQUILIBRIUM_DIST 4.1  /* Lennard-Jones equilibrium distance */
+#define EQUILIBRIUM_DIST_B 3.0  /* Lennard-Jones equilibrium distance for second type of particle */
 #define SEGMENT_FORCE_EQR 1.0   /* equilibrium distance factor for force from segments (default 1.5) */
 #define REPEL_RADIUS 25.0    /* radius in which repelling force acts (in units of particle radius) */
-#define DAMPING 400.0        /* damping coefficient of particles */
+#define DAMPING 0.0        /* damping coefficient of particles */
 #define INITIAL_DAMPING 0.0  /* damping coefficient of particles during initial phase */
 #define DAMPING_ROT 50.0     /* damping coefficient for rotation of particles */
 #define DAMPING_PAIRS 0.0    /* damping between paired particles */
-#define PARTICLE_MASS 2.0    /* mass of particle of radius MU */
-#define PARTICLE_MASS_B 2.0     /* mass of particle of radius MU_B */
-#define PARTICLE_ADD_MASS 2.0   /* mass of added particles */
+#define PARTICLE_MASS 1.0    /* mass of particle of radius MU */
+#define PARTICLE_MASS_B 3.0     /* mass of particle of radius MU_B */
+#define PARTICLE_ADD_MASS 10.0   /* mass of added particles */
 #define PARTICLE_ADD_MASS_B 1.0   /* mass of added particles */
-#define PARTICLE_INERTIA_MOMENT 0.05     /* moment of inertia of particle */
-#define PARTICLE_INERTIA_MOMENT_B 0.05     /* moment of inertia of second type of particle */
-#define V_INITIAL 50.0        /* initial velocity range */
-#define V_INITIAL_ADD 4500.0        /* initial velocity range for added particles */
+#define PARTICLE_INERTIA_MOMENT 0.1     /* moment of inertia of particle */
+#define PARTICLE_INERTIA_MOMENT_B 0.1     /* moment of inertia of second type of particle */
+#define V_INITIAL 0.1         /* initial velocity range */
+#define V_INITIAL_ADD 15000.0        /* initial velocity range for added particles */
 #define OMEGA_INITIAL 100.0        /* initial angular velocity range */
 #define VICSEK_VMIN 1.0    /* minimal speed of particles in Vicsek model */
 #define VICSEK_VMAX 40.0    /* minimal speed of particles in Vicsek model */
 #define COULOMB_LJ_FACTOR 1.0   /* relative intensity of LJ interaction in I_COULOMB_LJ interaction (default: 0.01) */
-#define KCOULOMB_FACTOR 100.0  /* relative intensity of Coulomb interaction in I_COULOMB_LJ (default: 100.0) */
+#define KCOULOMB_FACTOR 20.0  /* relative intensity of Coulomb interaction in I_COULOMB_LJ (default: 100.0) */
 #define COULOMB_ALWAYS_REPEL 1  /* set to 1 to always repel with I_COULOMB_IMAGINARY */
 #define OBSTACLE_DAMPING 0.0   /* damping of oscillating obstacles */
 
@@ -335,23 +341,23 @@
 #define THERMOSTAT 1        /* set to 1 to switch on thermostat */
 #define VARY_THERMOSTAT 0   /* set to 1 for time-dependent thermostat schedule */
 #define SIGMA 5.0           /* noise intensity in thermostat */
-#define BETA 0.02           /* initial inverse temperature */
+#define BETA 0.5            /* initial inverse temperature */
 #define MU_XI 0.005           /* friction constant in thermostat */
 #define KSPRING_BOUNDARY 5.0e11    /* confining harmonic potential outside simulation region */
 #define KSPRING_OBSTACLE 5.0e11    /* harmonic potential of obstacles */
-#define NBH_DIST_FACTOR 6.0        /* radius in which to count neighbours */
-#define BOND_DIST_FACTOR 6.0       /* radius in which to draw bonds */
-#define GRAVITY 20000.0            /* gravity acting on all particles */
+#define NBH_DIST_FACTOR 7.5        /* radius in which to count neighbours */
+#define BOND_DIST_FACTOR 10.0       /* radius in which to draw bonds */
+#define GRAVITY 0.0            /* gravity acting on all particles */
 #define GRAVITY_X 0.0          /* horizontal gravity acting on all particles */
 #define CIRCULAR_GRAVITY 0     /* set to 1 to have gravity directed to center */
-#define SPHERE_GRAVITY 1       /* set to 1 to have gravity at constant angle wrt sphere */
-#define INCREASE_GRAVITY 1     /* set to 1 to increase gravity during the simulation */
+#define SPHERE_GRAVITY 0       /* set to 1 to have gravity at constant angle wrt sphere */
+#define INCREASE_GRAVITY 0     /* set to 1 to increase gravity during the simulation */
 #define GRAVITY_SCHEDULE 1     /* type of gravity schedule, see list in global_ljones.c */
 #define GRAVITY_FACTOR 10.0     /* factor by which to increase gravity */
 #define GRAVITY_INITIAL_TIME 0    /* time at start of simulation with constant gravity */
 #define GRAVITY_RESTORE_TIME 600      /* time at end of simulation with gravity restored to initial value */
 #define GRAVITY_INITIAL_ANGLE 90.0   /* initial angle for SPHERE_GRAVITY */
-#define GRAVITY_DELTA_ANGLE 0.0   /* increase of angle for SPHERE_GRAVITY */
+#define GRAVITY_DELTA_ANGLE 720.0   /* increase of angle for SPHERE_GRAVITY */
 #define KSPRING_VICSEK 0.2   /* spring constant for I_VICSEK_SPEED interaction */
 #define VICSEK_REPULSION 10.0    /* repulsion between particles in Vicsek model */
 
@@ -391,14 +397,14 @@
 #define WIND_YMIN -0.6      /* min altitude of region with wind */
 
 #define ROTATE_SPHERE 0     /* set to 1 to add Coriolis and centripetal force */
-#define OMEGA_SPHERE 10.0    /* angular frequency of rotating sphere */
+#define OMEGA_SPHERE 100.0    /* angular frequency of rotating sphere */
 #define CHANGE_OMEGA_SPHERE 0   /* set to 1 to change sphere rotation frequency */
-#define OMEGA_SPHERE_FACTOR 30.0    /* change factor of sphere rotation frequency */
+#define OMEGA_SPHERE_FACTOR 50.0    /* change factor of sphere rotation frequency */
 
-#define ROTATION 1          /* set to 1 to include rotation of particles */
-#define COUPLE_ANGLE_TO_THERMOSTAT 0    /* set to 1 to couple angular degrees of freedom to thermostat */
+#define ROTATION 0          /* set to 1 to include rotation of particles */
+#define COUPLE_ANGLE_TO_THERMOSTAT 1    /* set to 1 to couple angular degrees of freedom to thermostat */
 #define DIMENSION_FACTOR 0.25  /* scaling factor taking into account number of degrees of freedom */  
-#define KTORQUE 2.0e3         /* force constant in angular dynamics */
+#define KTORQUE 3.0e4         /* force constant in angular dynamics */
 #define KTORQUE_BOUNDARY 1.0e5  /* constant in torque from the boundary */
 #define KTORQUE_B 10.0        /* force constant in angular dynamics */
 #define KTORQUE_DIFF 500.0    /* force constant in angular dynamics for different particles */
@@ -411,15 +417,15 @@
 #define QUADRUPOLE_RATIO 0.6  /* anisotropy in quadrupole potential */ 
 
 #define INCREASE_BETA 0  /* set to 1 to increase BETA during simulation */
-#define BETA_SCHEDULE 3    /* type of temperature schedule, see TS_* in global_ljones */
-#define BETA_FACTOR 0.002    /* factor by which to change BETA during simulation */
+#define BETA_SCHEDULE 1    /* type of temperature schedule, see TS_* in global_ljones */
+#define BETA_FACTOR 0.01    /* factor by which to change BETA during simulation */
 #define TS_SLOPE 8.5          /* controls speed of change of BETA for TS_TANH schedule (default 1.0) */
-#define N_TOSCILLATIONS 1.0   /* number of temperature oscillations in BETA schedule */
+#define N_TOSCILLATIONS 2.0   /* number of temperature oscillations in BETA schedule */
 #define NO_OSCILLATION 0        /* set to 1 to have exponential BETA change only */
-#define INITIAL_CONSTANT_PHASE 200 /* initial phase in which temperature is constant */
+#define INITIAL_CONSTANT_PHASE 0 /* initial phase in which temperature is constant */
 #define MIDDLE_CONSTANT_PHASE 0   /* middle phase in which temperature is constant */
 #define FINAL_DECREASE_PHASE 1    /* final phase in which temperature decreases */ 
-#define FINAL_CONSTANT_PHASE 400     /* final phase in which temperature is constant */
+#define FINAL_CONSTANT_PHASE 0     /* final phase in which temperature is constant */
 
 #define DECREASE_CONTAINER_SIZE 0   /* set to 1 to decrease size of container */
 #define SMOOTH_CONTAINER_DECREASE 1 /* set to 1 to decrease size smoothly at each simulation step */
@@ -456,20 +462,24 @@
 #define MASS_PART_BOTTOM 10000.0 /* mass of particles at bottom */
 #define NPART_BOTTOM 100     /* number of particles at the bottom */
 
-#define ADD_PARTICLES 0   /* set to 1 to add particles */
+#define ADD_PARTICLES 1   /* set to 1 to add particles */
 #define ADD_REGION 0      /* shape of add regions, cf ADD_* in global_ljones */
-#define ADD_TIME 20        /* time at which to add first particle */
-#define ADD_PERIOD 10000      /* time interval between adding further particles */
-#define ADD_TYPE 1         /* type of added particles */
+#define ADD_TIME 50       /* time at which to add first particle */
+#define ADD_PERIOD 50      /* time interval between adding further particles */
+#define ADD_TYPE 0         /* type of added particles */
 #define N_ADD_PARTICLES 1  /* number of particles to add */
-#define FINAL_NOADD_PERIOD 100  /* final period where no particles are added */
-#define SAFETY_FACTOR 10.0  /* no particles are added at distance less than MU*SAFETY_FACTOR of other particles */
+#define FINAL_NOADD_PERIOD 500  /* final period where no particles are added */
+#define SAFETY_FACTOR 3.0  /* no particles are added at distance less than MU*SAFETY_FACTOR of other particles */
+#define N_ADD_TRIALS 50     /* number of trials to add particle at safe distance */
 #define ADD_ALTERNATE_CHARGE 0   /* set to 1 to randomly select sign of added charge */
 #define TIME_DEPENDENT_ADD_CHARGE 0     /* set to 1 to have added charge depend on time */
 #define ALTERNATE_CHARGE_PROPORTION 0.5    /* proportion of particles of opposite charge */
+#define UNCOUPLE_ADDED_FROM_THERMOSTAT 1    /* set to 1 to uncouple added particles from thermostat */
 
-#define TRACER_PARTICLE 1   /* set to 1 to have a tracer particle */
-#define N_TRACER_PARTICLES 1200    /* number of tracer particles */
+#define REMOVE_PARTICLES 0  /* set to 1 to remove particles, uses some parameters of ADD_ */
+
+#define TRACER_PARTICLE 0   /* set to 1 to have a tracer particle */
+#define N_TRACER_PARTICLES 5000    /* number of tracer particles */
 #define TRACER_STEPS 5           /* number of tracer steps recorded between images */
 #define TRAJECTORY_LENGTH 4000    /* length of recorded trajectory */
 #define TRAJECTORY_DRAW_LENGTH 1000 /* length of drawn trajectory */
@@ -530,12 +540,12 @@
 #define SPECIAL_IC 0              /* set to 1 for choosing special initial condition RD_INITIAL_COND */
 #define REACTION_DIFFUSION 0     /* set to 1 to simulate a chemical reaction (particles may change type) */
 #define REACTION_MAX_TIME 100000     /* time after which no reactions take place */  
-#define RD_REACTION 22             /* type of reaction, see list in global_ljones.c */
-#define RD_TYPES 8                /* number of types in reaction-diffusion equation */
-#define RD_PLOT_TYPES 8           /* number of types shown in graph */
-#define RD_INITIAL_COND 2         /* initial condition of particles */
-#define REACTION_DIST 2.8         /* maximal distance for reaction to occur */
-#define REACTION_PROB 1.0         /* probability controlling reaction term */ 
+#define RD_REACTION 100           /* type of reaction, see list in global_ljones.c */
+#define RD_TYPES 5                /* number of types in reaction-diffusion equation */
+#define RD_PLOT_TYPES 5           /* number of types shown in graph */
+#define RD_INITIAL_COND 53        /* initial condition of particles */
+#define REACTION_DIST 3.5         /* maximal distance for reaction to occur */
+#define REACTION_PROB 0.1         /* probability controlling reaction term */ 
 #define DISSOCIATION_PROB 0.0     /* probability controlling dissociation reaction */ 
 #define KILLING_PROB 0.0015       /* probability of enzymes being killed */
 #define DELTAMAX 0.1              /* max orientation difference for pairing polygons */
@@ -563,7 +573,7 @@
 
 #define PRINT_PARTICLE_NUMBER 0     /* set to 1 to print total number of particles */
 #define PLOT_PARTICLE_NUMBER 0      /* set to 1 to make of plot of particle number over time */
-#define PARTICLE_NB_PLOT_FACTOR 1.0 /* expected final number of particles over initial number */
+#define PARTICLE_NB_PLOT_FACTOR 1.7 /* expected final number of particles over initial number */
 #define PRINT_LEFT 0        /* set to 1 to print certain parameters at the top left instead of right */
 #define PLOT_SPEEDS 0       /* set to 1 to add a plot of obstacle speeds (e.g. for rockets) */
 #define PLOT_TRAJECTORIES 0     /* set to 1 to add a plot of obstacle trajectories (e.g. for rockets) */
@@ -641,16 +651,16 @@
 #define MAZE_XSHIFT 0.0     /* horizontal shift of maze */
 #define MAZE_WIDTH 0.015    /* width of maze walls */
 
-#define FLOOR_FORCE 1      /* set to 1 to limit force on particle to FMAX */
+#define FLOOR_FORCE 0      /* set to 1 to limit force on particle to FMAX */
 #define FMAX 1.0e8         /* maximal force */
 #define FLOOR_OMEGA 0      /* set to 1 to limit particle momentum to PMAX */
 #define PMAX 1000.0        /* maximal force */
 #define FLOOR_ENERGY 0     /* set to 1 to limit mean energy to EMAX, use sparingly! */
 #define EMAX 250.0         /* maximal mean energy */
 
-#define HASHX 100     /* size of hashgrid in x direction */
-#define HASHY 50      /* size of hashgrid in y direction */
-#define HASHMAX 100   /* maximal number of particles per hashgrid cell */
+#define HASHX 80     /* size of hashgrid in x direction */
+#define HASHY 40      /* size of hashgrid in y direction */
+#define HASHMAX 50   /* maximal number of particles per hashgrid cell */
 #define HASHGRID_PADDING 0.1    /* padding of hashgrid outside simulation window */
 
 #define DRAW_COLOR_SCHEME 0     /* set to 1 to plot the color scheme */
@@ -660,11 +670,19 @@
 
 #define LIMIT_ENERGY 0      /* set to 1 to limit energy, when there is no thermostat */
 
+#define DRAW_VORONOI_CELLS 1  /* set to 1 if Voronoi cells are drawn */
+#define VORONOI_SMALL 1.0e-10   /* small displacement used in Fortune algorithm */
+#define VORONOI_BC_PADDING 0.1  /* padding for boundary condition */
+#define VORONOI_GHOST_CELLS 4   /* number of ghost cells outside shown region */
+#define VORONOI_ERRORA_NMIN 3    /* minimum number of errors (two sites) to trigger repair */
+#define VORONOI_ERRORB_NMIN 5   /* minimum number of errors (three sites) to trigger repair */
+#define REPAIR_VORONOI_ERRORS 1 /* set to 1 to "repair" images with errors in Voronoi cells */
+
 /* constants related to evolution on a sphere */
-#define SPHERE 1        /* set to 1 to compute evolution in spherical geometry */
+#define SPHERE 0        /* set to 1 to compute evolution in spherical geometry */
 #define SIN_THETA_REG 0.01   /* regularization of sin(theta) for motion on sphere */
 #define POLAR_PADDING 0.01   /* region around poles that belong to the same hashcell */
-#define DRAW_SPHERE 1    /* set to 1 to draw 3D sphere */
+#define DRAW_SPHERE 0    /* set to 1 to draw 3D sphere */
 #define DRAW_ELLIPSES_ON_SPHERE 1   /* set to 1 to draw ellipses instead of circles on sphere in 2D */
 #define NX_SPHERE 1800
 #define NY_SPHERE 1350   /* number of points on sphere */
@@ -678,13 +696,13 @@
 #define RSCALE_POTENTIAL 0.15   /* radial scaling of potential */
 
 #define ROTATE_VIEW 1       /* set to 1 to rotate position of observer */
-#define ROTATE_ANGLE 45.0   /* total angle of rotation during simulation */
-#define VIEWPOINT_TRAJ 2    /* type of viewpoint trajectory */
+#define ROTATE_ANGLE 360.0   /* total angle of rotation during simulation */
+#define VIEWPOINT_TRAJ 1    /* type of viewpoint trajectory */
 #define MAX_LATITUDE 45.0   /* maximal latitude for viewpoint trajectory VP_ORBIT2 */
-#define DRAW_POLAR_AXIS 1   /* set to 1 to draw polar axis */
+#define DRAW_POLAR_AXIS 0   /* set to 1 to draw polar axis */
 
-double light[3] = {-0.816496581, 0.40824829, 0.40824829};      /* vector of "light" direction for P_3D_ANGLE color scheme */
-double observer[3] = {-2.0, 0.3, -1.0};    /* location of observer for REP_PROJ_3D representation */ 
+double light[3] = {0.816496581, 0.40824829, 0.40824829};      /* vector of "light" direction for P_3D_ANGLE color scheme */
+double observer[3] = {2.0, 1.0, 1.5};    /* location of observer for REP_PROJ_3D representation */ 
 
 #define NO_WRAP_BC ((BOUNDARY_COND != BC_PERIODIC)&&(BOUNDARY_COND != BC_PERIODIC_CIRCLE)&&(BOUNDARY_COND != BC_PERIODIC_TRIANGLE)&&(BOUNDARY_COND != BC_KLEIN)&&(BOUNDARY_COND != BC_PERIODIC_FUNNEL)&&(BOUNDARY_COND != BC_BOY)&&(BOUNDARY_COND != BC_GENUS_TWO))
 #define PERIODIC_BC ((BOUNDARY_COND == BC_PERIODIC)||(BOUNDARY_COND == BC_PERIODIC_CIRCLE)||(BOUNDARY_COND == BC_PERIODIC_FUNNEL)||(BOUNDARY_COND == BC_PERIODIC_TRIANGLE))
@@ -697,7 +715,7 @@ double observer[3] = {-2.0, 0.3, -1.0};    /* location of observer for REP_PROJ_
 #define ADD_CONVEYOR_FORCE ((ADD_FIXED_SEGMENTS)&&((SEGMENT_PATTERN == S_CONVEYOR_BELT)||(SEGMENT_PATTERN == S_TWO_CONVEYOR_BELTS)||(SEGMENT_PATTERN == S_PERIODIC_CONVEYORS)||(SEGMENT_PATTERN == S_TEST_CONVEYORS)||(SEGMENT_PATTERN == S_CONVEYOR_SHOVELS)||(SEGMENT_PATTERN == S_CONVEYOR_MIXED)||(SEGMENT_PATTERN == S_CONVEYOR_SIEVE)||(SEGMENT_PATTERN == S_CONVEYOR_SIEVE_B)||(SEGMENT_PATTERN == S_CONVEYOR_SIEVE_LONG)||(SEGMENT_PATTERN == S_CONVEYORS_1400)))
 #define MOVE_CONVEYOR_BELT ((ADD_FIXED_SEGMENTS)&&((SEGMENT_PATTERN == S_CONVEYOR_SHOVELS)||(SEGMENT_PATTERN == S_CONVEYOR_MIXED)||(SEGMENT_PATTERN == S_CONVEYOR_SIEVE_LONG)||(SEGMENT_PATTERN == S_CONVEYORS_1400)))
 #define ROTATE_OBSTACLES ((ADD_FIXED_OBSTACLES)&&((OBSTACLE_PATTERN == O_SIEVE)||(OBSTACLE_PATTERN == O_SIEVE_B)||(OBSTACLE_PATTERN == O_SIEVE_LONG)||(OBSTACLE_PATTERN == O_SIEVE_VIDEO1400)))
-#define POLYGON_INTERACTION ((INTERACTION == I_POLYGON)||(INTERACTION == I_POLYGON_ALIGN))
+#define POLYGON_INTERACTION ((INTERACTION == I_POLYGON)||(INTERACTION == I_POLYGON_ALIGN)||(INTERACTION == I_POLYGON_CHARGED_ALIGN))
 #define TRACK ((TRACK_SEGMENT_GROUPS)||(TRACK_PARTICLE))
 
 double xshift = 0.0;      /* x shift of shown window */
@@ -720,10 +738,12 @@ short int reset_view = 0;     /* for moving observer in 3D plot */
 
 #define THERMOSTAT_ON ((THERMOSTAT)&&((!VARY_THERMOSTAT)||(thermostat_on)))
 
+#include "global_voronoi.c"
 #include "global_ljones.c"
 #include "sub_maze.c"
 #include "sub_hashgrid.c"
 #include "sub_lj_sphere.c"
+#include "sub_voronoi.c"
 #include "sub_lj.c"
 
 FILE *lj_time_series, *lj_final_position;
@@ -988,18 +1008,21 @@ double obstacle_schedule_smooth(int i, int j)
 
 double gravity_schedule(int i, int j)
 {
-    double time, gravity, x, y;
+    double time, gravity, x, y, gravity_xy;
+    
+    if (GRAVITY > 0.0) gravity_xy = GRAVITY;
+    else gravity_xy = GRAVITY_X;
     
     switch (GRAVITY_SCHEDULE){
     
         case (G_INCREASE_RELEASE):
         {
-            if ((i < INITIAL_TIME + GRAVITY_INITIAL_TIME)||(i > NSTEPS + INITIAL_TIME - GRAVITY_RESTORE_TIME)) return(GRAVITY);
+            if ((i < INITIAL_TIME + GRAVITY_INITIAL_TIME)||(i > NSTEPS + INITIAL_TIME - GRAVITY_RESTORE_TIME)) return(gravity_xy);
             else 
             {
                 time = ((double)(i - INITIAL_TIME - GRAVITY_INITIAL_TIME) 
                 + (double)j/(double)NVID)/(double)(NSTEPS - GRAVITY_RESTORE_TIME - GRAVITY_INITIAL_TIME);
-                gravity = GRAVITY*(1.0 + time*(GRAVITY_FACTOR - 1.0));
+                gravity = gravity_xy*(1.0 + time*(GRAVITY_FACTOR - 1.0));
                 return(gravity);
             }
             break;
@@ -1007,14 +1030,14 @@ double gravity_schedule(int i, int j)
         
         case (G_INCREASE_DECREASE): 
         {
-            if ((i < INITIAL_TIME + GRAVITY_INITIAL_TIME)||(i > NSTEPS + INITIAL_TIME - GRAVITY_RESTORE_TIME)) return(GRAVITY);
+            if ((i < INITIAL_TIME + GRAVITY_INITIAL_TIME)||(i > NSTEPS + INITIAL_TIME - GRAVITY_RESTORE_TIME)) return(gravity_xy);
             else 
             {
                 time = ((double)(i - INITIAL_TIME - GRAVITY_INITIAL_TIME) 
                 + (double)j/(double)NVID)/(double)(NSTEPS - GRAVITY_RESTORE_TIME - GRAVITY_INITIAL_TIME);
                 x = 2.0 - cos(DPI*time);
                 y = 0.5*((GRAVITY_FACTOR - 1.0)*x + 3.0 - GRAVITY_FACTOR);
-                gravity = GRAVITY*y;
+                gravity = gravity_xy*y;
                 return(gravity);
             }
             break;
@@ -1917,9 +1940,11 @@ void animation()
     double *qx, *qy, *px, *py, *qangle, *pangle, *pressure, *obstacle_speeds, *currents;
     double *cqx, *cqy, *cpx, *cpy, *cqangle, *cpangle;
     int i, j, k, n, m, s, ij[2], i0, iplus, iminus, j0, jplus, jminus, p, q, p1, q1, p2, q2,       
-        total_neighbours = 0, cl, min_nb, max_nb, close, wrapx = 0, wrapy = 0, nadd_particle = 0, nmove = 0, nsuccess = 0, tracer_n[N_TRACER_PARTICLES], traj_position = 0, traj_length = 0, move = 0, old, m0, floor, nthermo, wall = 0, group, gshift, n_total_active = 0, ncollisions = 0, ncoupled = 1, np, belt, obs, reset_obs;
+        total_neighbours = 0, cl, min_nb, max_nb, close, wrapx = 0, wrapy = 0, nadd_particle = 0, nmove = 0, nsuccess = 0, tracer_n[N_TRACER_PARTICLES], traj_position = 0, traj_length = 0, move = 0, old, m0, floor, nthermo, wall = 0, group, gshift, n_total_active = 0, ncollisions = 0, ncoupled = 1, np, belt, obs, reset_obs, nvertices, nvpoints;
     int *particle_numbers;
+    int voronoi_error_table[NSTEPS], nverrors = 0;
     static int imin, imax;
+    short int voronoi_error;
     static short int first = 1;
     t_particle *particle;
     t_cluster *cluster;
@@ -1937,6 +1962,10 @@ void animation()
     t_ofacet *ofacet;
     t_lj_sphere *wsphere;
     t_absorber *absorber, *wells;
+    t_point *vpoint;        /* points of Voronoi graph */
+    t_vvertex *vertex;      /* vertices of Voronoi graph */
+    t_voronoi_cell *vcell;  /* cells of Voronoi graph */
+    t_half_edge *vedge;     /* boundaries of Voronoi cells */
     char message[100];
 
     ratioc = 1.0 - ratio;
@@ -1979,6 +2008,14 @@ void animation()
     
     if (PAIR_PARTICLES)
         molecule = (t_molecule *)malloc(NMAXCIRCLES*sizeof(t_molecule));    /* molecules */ 
+        
+    if (DRAW_VORONOI_CELLS)
+    {
+        vpoint = (t_point *)malloc(NMAXVPOINTS*sizeof(t_point));    
+        vertex = (t_vvertex *)malloc(NMAXVPOINTS*sizeof(t_vvertex));    
+        vcell = (t_voronoi_cell *)malloc(NMAXVPOINTS*sizeof(t_voronoi_cell));    
+        vedge = (t_half_edge *)malloc(NMAXVPERCELL*NMAXVPOINTS*sizeof(t_half_edge));  
+    }
     
     hashgrid = (t_hashgrid *)malloc(HASHX*HASHY*sizeof(t_hashgrid));    /* hashgrid */      
             
@@ -2249,18 +2286,22 @@ void animation()
 //                 if (VICSEK_INT) 
                 if ((VICSEK_INT)&&(!particle[j].close_to_boundary))
                 {
-                    speed = module2(particle[j].vx,particle[j].vy);
+                    if (SPHERE) speed = module2(particle[j].vx*sin(particle[j].yc),particle[j].vy);
+                    else speed = module2(particle[j].vx,particle[j].vy);
                     if ((VICSEK_VMIN > 0.0)&&(speed < VICSEK_VMIN)) speed = VICSEK_VMIN;
                     if ((INTERACTION == I_VICSEK_SHARK)&&(particle[j].type == 2)) speed *= 1.75;
                     if (speed > VICSEK_VMAX) speed = 0.5*(speed + VICSEK_VMAX);
-                    particle[j].vx = speed*cos(particle[j].angle);
+                    if (SPHERE) particle[j].vx = speed*cos(particle[j].angle)/(sin(particle[j].yc) + SIN_THETA_REG);
+                    else particle[j].vx = speed*cos(particle[j].angle);
                     particle[j].vy = speed*sin(particle[j].angle);
-                    
-                    speed = module2(px[j],py[j]);
+                                        
+                    if (SPHERE) speed = module2(px[j]*sin(particle[j].yc),py[j]);
+                    else speed = module2(px[j],py[j]);
                     if ((VICSEK_VMIN > 0.0)&&(speed < VICSEK_VMIN)) speed = VICSEK_VMIN;
                     if ((INTERACTION == I_VICSEK_SHARK)&&(particle[j].type == 2)) speed *= 1.75;
                     if (speed > VICSEK_VMAX) speed = 0.5*(speed + VICSEK_VMAX);
-                    px[j] = speed*cos(particle[j].angle);
+                    if (SPHERE) px[j] = speed*cos(particle[j].angle)/(sin(particle[j].yc) + SIN_THETA_REG);
+                    else px[j] = speed*cos(particle[j].angle);
                     py[j] = speed*sin(particle[j].angle);
                 }
 
@@ -2342,7 +2383,12 @@ void animation()
                         particle[j].fx -= params.gravity*particle[j].xc/particle[j].mass_inv;
                         particle[j].fy -= params.gravity*particle[j].yc/particle[j].mass_inv;
                     }
-                    else particle[j].fy -= params.gravity/particle[j].mass_inv;
+                    else 
+                    {
+                        if (GRAVITY > 0.0) 
+                            particle[j].fy -= params.gravity/particle[j].mass_inv;
+                        else particle[j].fx += params.gravity/particle[j].mass_inv;
+                    }
                 }
                 else if (CIRCULAR_GRAVITY)
                 {
@@ -2738,6 +2784,12 @@ void animation()
             }
         }
         
+        /* remove a particle */
+        if ((REMOVE_PARTICLES)&&(i > ADD_TIME)&&((i - INITIAL_TIME - ADD_TIME)%ADD_PERIOD == 1)&&(i - INITIAL_TIME < NSTEPS - FINAL_NOADD_PERIOD))
+        {
+            remove_particles(particle); 
+        }
+        
         /* change particle radius */
         if (CHANGE_RADIUS)
         {
@@ -2776,9 +2828,20 @@ void animation()
         if ((i > INITIAL_TIME)&&(PLOT_PARTICLE_NUMBER))
             count_particle_number(particle, particle_numbers, i - INITIAL_TIME);
         
+        /* compute Voronoi cells */
+        if (DRAW_VORONOI_CELLS)
+        {
+            nvpoints = compute_voronoi_cells(particle, ncircles, vpoint, vertex, vcell, vedge, &voronoi_error, &nvertices);
+            if ((voronoi_error)&&(i >= INITIAL_TIME))
+            {
+                voronoi_error_table[nverrors] = i+1-INITIAL_TIME;
+                nverrors++;
+            }
+        }
+        
         draw_frame(i, PLOT, BG_COLOR, ncollisions, traj_position, traj_length, 
         wall, pressure, pleft, pright, currents, particle_numbers, 1, params, particle, cluster, 
-        collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+        collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell, nvpoints, nvertices);
         
 	if (!((NO_EXTRA_BUFFER_SWAP)&&(MOVIE))) glutSwapBuffers();
 
@@ -2810,7 +2873,7 @@ void animation()
             {
                 draw_frame(i, PLOT_B, BG_COLOR_B, ncollisions, traj_position, traj_length, 
                 wall, pressure, pleft, pright, currents, particle_numbers, 0, params, particle, cluster, 
-                collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+                collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell, nvpoints, nvertices);
                 glutSwapBuffers();
                 save_frame_lj_counter(NSTEPS + MID_FRAMES + 1 + counter);
                 counter++;
@@ -2851,7 +2914,7 @@ void animation()
             blank();
             draw_frame(NSTEPS, PLOT, BG_COLOR, ncollisions, traj_position, traj_length, 
             wall, pressure, pleft, pright, currents, particle_numbers, 0, params, particle, cluster, 
-            collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+            collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell, nvpoints, nvertices);
         }
         if (DOUBLE_MOVIE) for (i=0; i<MID_FRAMES; i++) 
         {
@@ -2863,7 +2926,7 @@ void animation()
         {
             draw_frame(NSTEPS, PLOT_B, BG_COLOR_B, ncollisions, traj_position, traj_length, 
             wall, pressure, pleft, pright, currents, particle_numbers, 0, params, particle, cluster, 
-            collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber);
+            collisions, hashgrid, trajectory, obstacle, segment, group_speeds, segment_group, conveyor_belt, tracer_n, otriangle, ofacet, wsphere, absorber, vcell, nvpoints, nvertices);
             if (!((NO_EXTRA_BUFFER_SWAP)&&(MOVIE))) glutSwapBuffers();
         }
         if ((TIME_LAPSE)&&(!DOUBLE_MOVIE)) 
@@ -2907,6 +2970,27 @@ void animation()
 //     printf("8\n");
     if (PLOT_CURRENTS) free(currents); 
     free(hashgrid);
+    if (DRAW_VORONOI_CELLS)
+    {
+        free(vpoint);
+        free(vertex); 
+        free(vcell);
+        free(vedge); 
+        
+        if (REPAIR_VORONOI_ERRORS) 
+        {
+            printf("%i frames with errors detected\n", nverrors);
+            for (i=0; i<nverrors; i++) printf("%i, ", voronoi_error_table[i]);
+            printf("\n"); 
+//         sleep(1);
+            for (i=0; i<nverrors; i++) 
+            {
+                repair_frame(voronoi_error_table[i]);
+                if (DOUBLE_MOVIE) 
+                    repair_frame(NSTEPS + MID_FRAMES + 1 + voronoi_error_table[i]);
+            }
+        }
+    }
 //     printf("9\n");
     free(qx);
 //     printf("10\n");

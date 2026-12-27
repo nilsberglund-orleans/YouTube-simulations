@@ -14,6 +14,7 @@
 #define D_NOTHING 999   /* no boundaries */
 #define D_RECTANGLE 0   /* rectangular domain */
 #define D_ELLIPSE 1     /* elliptical domain */
+#define D_ELLIPSE_DIRI_NEUM 1001 /* elliptical domain with Dirichlet/Nemann bc in top/bottom */
 #define D_CIRCLE_LAYERS 196 /* concentric circles */
 #define D_EXT_ELLIPSE 199   /* exterior of elliptical domain */
 #define D_EXT_ELLIPSE_CURVED 198   /* exterior of curved elliptical domain */
@@ -49,7 +50,7 @@
 
 #define D_CIRCLES 20    /* several circles */
 #define D_CIRCLES_IN_RECT 201   /* several circles in a rectangle */
-#define D_CIRCLES_NEUMANN 202   /* several circles, with Dirichlet b.c. in top halr and Neumann in bottom half */
+#define D_CIRCLES_NEUMANN 202   /* several circles, with Dirichlet b.c. in top half and Neumann in bottom half */
 
 #define D_FOUR_PARABOLAS 31     /* four parabolas with axes in NSEW directions */
 #define D_POLY_PARABOLAS 32     /* polygon with parabolic sides */
@@ -208,6 +209,9 @@
 #define C_RINGS_SPIRAL 202  /* obstacles arranged on a "sunflower" spiral, similar to C_GOLDEN_SPIRAL */
 #define C_RINGS_POISSONDISC 203 /* obstacles arranged in a Poisson disc pattern */
 #define C_RINGS_LOGSPIRAL 204   /* logarithmic spirals */
+#define C_RINGS_POISSONDISC_NOAXIS 205 /* Poisson disc pattern wihtout discs on y = 0 axis */
+#define C_RINGS_ARCHIMEDES 206  /* Archimedean spiral */
+#define C_RINGS_FERMAT 207      /* Fermat spiral */
 
 #define C_HEX_BOTTOM 101    /* hex/triangular lattice in lower half */
 #define C_HEX_BOTTOM2 102   /* smaller hex/triangular lattice in lower half */
@@ -447,6 +451,7 @@ typedef struct
 {
     double xc, yc, radius;      /* center and radius of circle */
     short int active, top;      /* circle is active, circle is in top half */
+    short int duplicated;       /* circle is duplicated, for comparisons */
 } t_circle;
 
 typedef struct
@@ -527,7 +532,7 @@ typedef struct
     short int active;         /* allows to make problematic points (e.g. corners) inactive */
 } t_neumann_bc;
 
-#define N_NEUMANN_POINTS 80000   /* number of Neumann boundary points */
+#define N_NEUMANN_POINTS 100000   /* number of Neumann boundary points */
 
 int ncircles = NMAXCIRCLES;         /* actual number of circles, can be decreased e.g. for random patterns */
 int npolyline = NMAXPOLY;           /* actual length of polyline */

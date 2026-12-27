@@ -60,10 +60,8 @@
 #define NX 3840          /* number of grid points on x axis */
 #define NY 2300          /* number of grid points on y axis */
 
-// #define XMIN -2.0
-// #define XMAX 2.0	/* x interval */
-#define XMIN -0.75
-#define XMAX 3.25	/* x interval */
+#define XMIN -2.0
+#define XMAX 2.0	/* x interval */
 #define YMIN -1.197916667
 #define YMAX 1.197916667	/* y interval for 9/16 aspect ratio */
 
@@ -74,9 +72,9 @@
 
 /* Choice of the billiard table */
 
-#define B_DOMAIN 20         /* choice of domain shape, see list in global_pdes.c */
+#define B_DOMAIN 41         /* choice of domain shape, see list in global_pdes.c */
 
-#define CIRCLE_PATTERN 61   /* pattern of circles or polygons, see list in global_pdes.c */
+#define CIRCLE_PATTERN 204   /* pattern of circles or polygons, see list in global_pdes.c */
 #define IMAGE_FILE 5        /* for option D_IMAGE */
 
 #define COMPARISON 0        /* set to 1 to compare two different patterns (beta) */
@@ -85,26 +83,26 @@
 
 #define P_PERCOL 0.15       /* probability of having a circle in C_RAND_PERCOL arrangement */
 #define NPOISSON 1000       /* number of points for Poisson C_RAND_POISSON arrangement */
-#define PDISC_FACTOR 5.0    /* controls density of Poisson disc process (default: 3.25) */
+#define PDISC_FACTOR 3.0    /* controls density of Poisson disc process (default: 3.25) */
 #define RANDOM_POLY_ANGLE 1 /* set to 1 to randomize angle of polygons */
 #define PDISC_CONNECT_FACTOR 1.5    /* controls which discs are connected for D_CIRCLE_LATTICE_POISSON domain */
 
-#define LAMBDA 0.2	    /* parameter controlling the dimensions of domain */
-#define MU 0.008  	    /* parameter controlling the dimensions of domain */
-#define MU_B 0.08           /* parameter controlling the dimensions of domain */
-#define NPOLY 9             /* number of sides of polygon */
-#define APOLY 1.0           /* angle by which to turn polygon, in units of Pi/2 */ 
-#define MDEPTH 6            /* depth of computation of Menger gasket */
+#define LAMBDA 1.2	    /* parameter controlling the dimensions of domain */
+#define MU 1.0              /* parameter controlling the dimensions of domain */
+#define MU_B 0.1            /* parameter controlling the dimensions of domain */
+#define NPOLY 12            /* number of sides of polygon */
+#define APOLY -1.0          /* angle by which to turn polygon, in units of Pi/2 */ 
+#define MDEPTH 0            /* depth of computation of Menger gasket */
 #define MRATIO 3            /* ratio defining Menger gasket */
 #define MANDELLEVEL 1000    /* iteration level for Mandelbrot set */
 #define MANDELLIMIT 10.0    /* limit value for approximation of Mandelbrot set */
 #define FOCI 1              /* set to 1 to draw focal points of ellipse */
-#define NGRIDX 10           /* number of grid point for grid of disks */
+#define NGRIDX 20           /* number of grid point for grid of disks */
 #define NGRIDY 10           /* number of grid point for grid of disks */
-#define WALL_WIDTH 0.075    /* width of wall separating lenses */
-#define WALL_WIDTH_B 0.1    /* width of wall separating lenses */
+#define WALL_WIDTH 0.1      /* width of wall separating lenses */
+#define WALL_WIDTH_B 0.05   /* width of wall separating lenses */
 #define WALL_WIDTH_RND 0.0  /* proportion of width of width for random arrangements */
-#define RADIUS_FACTOR 0.3   /* controls inner radius for C_RING arrangements */
+#define RADIUS_FACTOR 0.4   /* controls inner radius for C_RING arrangements */
 #define WALL_WIDTH_ASYM 0.75      /* asymmetry of wall width (D_CIRCLE_LATTICE_NONISO) */
 #define WALL_WIDTH_ASYM_B 0.75    /* asymmetry of wall width (D_CIRCLE_LATTICE_HEX_NONISO) */
 
@@ -124,21 +122,21 @@
 /* Physical parameters of wave equation */
 
 #define TWOSPEEDS 0         /* set to 1 to replace hardcore boundary by medium with different speed */
-#define OSCILLATE_LEFT 1    /* set to 1 to add oscilating boundary condition on the left */
+#define OSCILLATE_LEFT 0    /* set to 1 to add oscilating boundary condition on the left */
 #define OSCILLATE_TOPBOT 0   /* set to 1 to enforce a planar wave on top and bottom boundary */
-#define OSCILLATION_SCHEDULE 0  /* oscillation schedule, see list in global_pdes.c */
-#define OSCIL_YMAX 1.2          /* defines oscilling beam range */
-#define OSCIL_YMID 0.0          /* defines oscilling beam midpoint */
+#define OSCILLATION_SCHEDULE 42  /* oscillation schedule, see list in global_pdes.c */
+#define OSCIL_YMAX 0.1       /* defines oscilling beam range */
+#define OSCIL_YMID -0.7      /* defines oscilling beam midpoint */
 #define INITIAL_SHIFT 20.0          /* time shift of initial wave packet (in oscillation periods) */
 #define WAVE_PACKET_SHIFT 200.0     /* time shift between wave packets (in oscillation periods) */
 
-#define OMEGA 0.005        /* frequency of periodic excitation */
-#define OMEGA_B 0.01       /* frequency of periodic excitation */
-#define AMPLITUDE 1.0      /* amplitude of periodic excitation */ 
+#define OMEGA 0.1          /* frequency of periodic excitation */
+#define OMEGA_B 0.1        /* frequency of periodic excitation */
+#define AMPLITUDE 2.5      /* amplitude of periodic excitation */ 
 #define ACHIRP 0.25        /* acceleration coefficient in chirp */
 #define DAMPING 0.0        /* damping of periodic excitation */
-#define COURANT 0.09        /* Courant number in medium B */
-#define COURANTB 0.25      /* Courant number */
+#define COURANT 0.1        /* Courant number*/
+#define COURANTB 0.05      /* Courant number in medium B */
 #define GAMMA 0.0          /* damping factor in wave equation */
 #define GAMMAB 0.0         /* damping factor in wave equation */
 #define GAMMA_SIDES 1.0e-4      /* damping factor on boundary */
@@ -152,12 +150,12 @@
 /* Increasing COURANT speeds up the simulation, but decreases accuracy */
 /* For similar wave forms, COURANT^2*GAMMA should be kept constant */
 
-#define ADD_OSCILLATING_SOURCE 0        /* set to 1 to add an oscillating wave source */
-#define OSCILLATING_SOURCE_PERIOD 7.0   /* period of oscillating source */
+#define ADD_OSCILLATING_SOURCE 1        /* set to 1 to add an oscillating wave source */
+#define OSCILLATING_SOURCE_PERIOD 12.5  /* period of oscillating source */
 #define ALTERNATE_OSCILLATING_SOURCE 1  /* set to 1 to alternate sign of oscillating source */
 #define N_SOURCES 1                     /* number of sources, for option draw_sources */
 #define ALTERNATE_SOURCE_PHASES 0       /* set to 1 to alternate initial phases of sources */
-#define MAX_PULSING_TIME 13           /* max time for adding pulses */
+#define MAX_PULSING_TIME 24            /* max time for adding pulses */
 
 #define ADD_WAVE_PACKET_SOURCES 0       /* set to 1 to add several sources emitting wave packets */
 #define WAVE_PACKET_SOURCE_TYPE 3       /* type of wave packet sources */
@@ -168,17 +166,17 @@
 
 /* Boundary conditions, see list in global_pdes.c  */
 
-#define B_COND 3
+#define B_COND 2
 #define BC_NEUMANN 1        /* set to 1 to use Neumann boundary conditions on domain */
 
 /* Parameters for length and speed of simulation */
 
-#define NSTEPS 3000          /* number of frames of movie */
+#define NSTEPS 1450          /* number of frames of movie */
 #define NVID 10              /* number of iterations between images displayed on screen */
 #define NSEG 1000            /* number of segments of boundary */
-#define INITIAL_TIME 50      /* time after which to start saving frames */
-#define BOUNDARY_WIDTH 2    /* width of billiard boundary */
-#define PRINT_SPEED 0       /* print speed of moving source */
+#define INITIAL_TIME 0       /* time after which to start saving frames */
+#define BOUNDARY_WIDTH 2     /* width of billiard boundary */
+#define PRINT_SPEED 0        /* print speed of moving source */
 #define PRINT_FREQUENCY 0       /* print frequency (for phased array) */
 
 #define PAUSE 200       /* number of frames after which to pause */
@@ -203,8 +201,8 @@
 
 /* Color schemes */
 
-#define COLOR_PALETTE 18     /* Color palette, see list in global_pdes.c  */
-#define COLOR_PALETTE_B 17   /* Color palette, see list in global_pdes.c  */
+#define COLOR_PALETTE 11     /* Color palette, see list in global_pdes.c  */
+#define COLOR_PALETTE_B 13   /* Color palette, see list in global_pdes.c  */
 
 #define BLACK 1          /* background */
 
@@ -212,13 +210,13 @@
 
 #define SCALE 0          /* set to 1 to adjust color scheme to variance of field */
 #define SLOPE 1.0        /* sensitivity of color on wave amplitude */
-#define COLOR_RANGE 0.8    /* max range of color (default: 1.0) */
+#define COLOR_RANGE 1.0    /* max range of color (default: 1.0) */
 #define PHASE_FACTOR 1.0       /* factor in computation of phase in color scheme P_3D_PHASE */
 #define PHASE_SHIFT 0.0      /* shift of phase in color scheme P_3D_PHASE */
 #define ATTENUATION 0.0   /* exponential attenuation coefficient of contrast with time */
 #define VSHIFT_AMPLITUDE -0.2    /* additional shift for wave amplitude */
-#define VSCALE_AMPLITUDE 1.0     /* additional scaling factor for wave amplitude */
-#define E_SCALE 300.0       /* scaling factor for energy representation */
+#define VSCALE_AMPLITUDE 1.5     /* additional scaling factor for wave amplitude */
+#define E_SCALE 100.0      /* scaling factor for energy representation */
 #define LOG_SCALE 0.75     /* scaling factor for energy log representation */
 #define LOG_SHIFT 0.75     /* shift of colors on log scale */
 #define FLUX_SCALE 250.0    /* scaling factor for energy flux represtnation */
@@ -226,7 +224,7 @@
 #define RESCALE_COLOR_IN_CENTER 0   /* set to 1 to decrease color intentiy in the center (for wave escaping ring) */
 #define FADE_IN_OBSTACLE 1      /* set to 1 to fade color inside obstacles */
 #define SHADE_2D 1       /* set to 1 to add pseudo-3d shading effect */ 
-#define SHADE_SCALE_2D 0.5  /* lower value increases sensitivity of shading */
+#define SHADE_SCALE_2D 0.2   /* lower value increases sensitivity of shading */
 
 #define COLORHUE 260     /* initial hue of water color for scheme C_LUM */
 #define COLORDRIFT 0.0   /* how much the color hue drifts during the whole simulation */
@@ -235,17 +233,17 @@
 #define HUEMEAN 180.0    /* mean value of hue for color scheme C_HUE */
 #define HUEAMP -180.0      /* amplitude of variation of hue for color scheme C_HUE */
 
-#define DRAW_COLOR_SCHEME 0     /* set to 1 to plot the color scheme */
-#define COLORBAR_RANGE 1.7      /* scale of color scheme bar */
-#define COLORBAR_RANGE_B 4.5    /* scale of color scheme bar for 2nd part */
+#define DRAW_COLOR_SCHEME 1     /* set to 1 to plot the color scheme */
+#define COLORBAR_RANGE 1.5      /* scale of color scheme bar */
+#define COLORBAR_RANGE_B 1.8    /* scale of color scheme bar for 2nd part */
 #define ROTATE_COLOR_SCHEME 0   /* set to 1 to draw color scheme horizontally */
 #define CIRC_COLORBAR 0         /* set to 1 to draw circular color scheme */
 #define CIRC_COLORBAR_B 0       /* set to 1 to draw circular color scheme */
 
-#define DRAW_WAVE_PROFILE 1     /* set to 1 to draw a profile of the wave */
+#define DRAW_WAVE_PROFILE 0     /* set to 1 to draw a profile of the wave */
 #define HORIZONTAL_WAVE_PROFILE 0 /* set to 1 to draw wave profile vertically */
-#define VERTICAL_WAVE_PROFILE 1 /* set to 1 to draw wave profile vertically */
-#define WAVE_PROFILE_X 1.75     /* value of x to sample wave profile */
+#define VERTICAL_WAVE_PROFILE 0 /* set to 1 to draw wave profile vertically */
+#define WAVE_PROFILE_X 1.9      /* value of x to sample wave profile */
 #define WAVE_PROFILE_Y 0.0      /* value of y to sample wave profile */
 #define PROFILE_AT_BOTTOM 1     /* draw wave profile at bottom instead of top */
 #define AVERAGE_WAVE_PROFILE 0  /* set to 1 to draw time-average of wave profile squared*/
@@ -259,7 +257,7 @@
 #define MESSAGE_LINTERVAL 54     /* length of interval between dashes/dots for Morse code message */
 #define MESSAGE_LINTERLETTER 60  /* length of interval between letters for Morse code message */
 #define MESSAGE_LSPACE 48        /* length of space for Morse code message */
-#define MESSAGE_INITIAL_TIME 100 /* initial time before starting message for Morse code message */    
+#define MESSAGE_INITIAL_TIME 350 /* initial time before starting message for Morse code message */    
 
 #define NXMAZE 18      /* width of maze */
 #define NYMAZE 9       /* height of maze */
@@ -852,7 +850,7 @@ void animation()
 //     add_drop_to_wave(1.0, 0.0, -0.7, phi, psi);
 
     /* initialize Neumann boundary data */
-    if (BC_NEUMANN) n_neumann_points = init_neumann_bc(xy_in, neumann_bc, circles, 0);
+    if (BC_NEUMANN) n_neumann_points = init_neumann_bc(xy_in, neumann_bc, circles, polyline, 0);
 
     blank();
     glColor3f(0.0, 0.0, 0.0);
@@ -915,7 +913,7 @@ void animation()
         /* add oscillating waves */
         for (source = 0; source < N_SOURCES; source++)
         {
-            wave_source_x[source] = -2.0;
+            wave_source_x[source] = 0.0;
             wave_source_y[source] = 0.0;
             source_amp[source] = INITIAL_AMP;
         }

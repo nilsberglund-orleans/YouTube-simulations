@@ -44,7 +44,7 @@
 #include <time.h>
 
 #define MOVIE 0         /* set to 1 to generate movie */
-#define DOUBLE_MOVIE 0  /* set to 1 to produce movies for wave height and energy simultaneously */
+#define DOUBLE_MOVIE 1  /* set to 1 to produce movies for wave height and energy simultaneously */
 #define SAVE_MEMORY 1   /* set to 1 to save memory when writing tiff images */
 #define NO_EXTRA_BUFFER_SWAP 1    /* some OS require one less buffer swap when recording images */
 
@@ -52,15 +52,11 @@
 
 #define WINWIDTH 	1920  /* window width */
 #define WINHEIGHT 	1150  /* window height */
-// #define NX 3840          /* number of grid points on x axis */
-// #define NY 2300          /* number of grid points on y axis */
 #define NX 2880          /* number of grid points on x axis */
 #define NY 1725          /* number of grid points on y axis */
 
-// #define XMIN -2.0
-// #define XMAX 2.0	/* x interval */
-#define XMIN -0.75
-#define XMAX 3.25	/* x interval */
+#define XMIN -2.0
+#define XMAX 2.0	/* x interval */
 #define YMIN -1.197916667
 #define YMAX 1.197916667	/* y interval for 9/16 aspect ratio */
 
@@ -70,13 +66,13 @@
 
 /* Choice of the billiard table */
 
-#define B_DOMAIN 202        /* choice of domain shape, see list in global_pdes.c */
+#define B_DOMAIN 192         /* choice of domain shape, see list in global_pdes.c */
 
-#define CIRCLE_PATTERN 5   /* pattern of circles or polygons, see list in global_pdes.c */
+#define CIRCLE_PATTERN 204   /* pattern of circles or polygons, see list in global_pdes.c */
 
-#define COMPARISON 1        /* set to 1 to compare two different patterns */
+#define COMPARISON 0        /* set to 1 to compare two different patterns */
 #define B_DOMAIN_B 202      /* second domain shape, for comparisons */
-#define CIRCLE_PATTERN_B 5  /* second pattern of circles or polygons */
+#define CIRCLE_PATTERN_B 20 /* second pattern of circles or polygons */
 #define IMAGE_FILE 5        /* for option D_IMAGE */
 
 #define VARIABLE_IOR 0      /* set to 1 for a variable index of refraction */
@@ -86,13 +82,13 @@
 
 #define P_PERCOL 0.25       /* probability of having a circle in C_RAND_PERCOL arrangement */
 #define NPOISSON 1000        /* number of points for Poisson C_RAND_POISSON arrangement */
-#define PDISC_FACTOR 2.3    /* controls density of Poisson disc process (default: 3.25) */
+#define PDISC_FACTOR 3.0    /* controls density of Poisson disc process (default: 3.25) */
 #define RANDOM_POLY_ANGLE 1 /* set to 1 to randomize angle of polygons */
 #define PDISC_CONNECT_FACTOR 1.5    /* controls which discs are connected for D_CIRCLE_LATTICE_POISSON domain */
 
-#define LAMBDA 0.4	    /* parameter controlling the dimensions of domain */
-#define MU 0.008  	    /* parameter controlling the dimensions of domain */
-#define MU_B 0.08           /* parameter controlling the dimensions of domain */
+#define LAMBDA 2.3	    /* parameter controlling the dimensions of domain */
+#define MU 1.15              /* parameter controlling the dimensions of domain */
+#define MU_B 0.15           /* parameter controlling the dimensions of domain */
 #define NPOLY 5             /* number of sides of polygon */
 #define APOLY 0.2           /* angle by which to turn polygon, in units of Pi/2 */ 
 #define MDEPTH 5            /* depth of computation of Menger gasket */
@@ -100,10 +96,10 @@
 #define MANDELLEVEL 1000    /* iteration level for Mandelbrot set */
 #define MANDELLIMIT 10.0    /* limit value for approximation of Mandelbrot set */
 #define FOCI 1              /* set to 1 to draw focal points of ellipse */
-#define NGRIDX 4            /* number of grid point for grid of disks */
-#define NGRIDY 8            /* number of grid point for grid of disks */
-#define WALL_WIDTH 0.075    /* width of wall separating lenses */
-#define WALL_WIDTH_B 0.1    /* width of wall separating lenses */
+#define NGRIDX 20           /* number of grid point for grid of disks */
+#define NGRIDY 10           /* number of grid point for grid of disks */
+#define WALL_WIDTH 0.1      /* width of wall separating lenses */
+#define WALL_WIDTH_B 0.05   /* width of wall separating lenses */
 #define WALL_WIDTH_RND 0.0  /* proportion of width of width for random arrangements */
 #define RADIUS_FACTOR 0.3   /* controls inner radius for C_RING arrangements */
 #define WALL_WIDTH_ASYM 0.75      /* asymmetry of wall width (D_CIRCLE_LATTICE_NONISO) */
@@ -128,19 +124,19 @@
 
 #define TWOSPEEDS 0          /* set to 1 to replace hardcore boundary by medium with different speed */
 #define OSCILLATE_LEFT 1     /* set to 1 to add oscilating boundary condition on the left */
-#define OSCILLATE_TOPBOT 1   /* set to 1 to enforce a planar wave on top and bottom boundary */
-#define OSCILLATION_SCHEDULE 0  /* oscillation schedule, see list in global_pdes.c */
-#define OSCIL_YMAX 0.0375          /* defines oscilling beam range */
-#define OSCIL_YMID 0.0          /* defines oscilling beam midpoint */
+#define OSCILLATE_TOPBOT 0   /* set to 1 to enforce a planar wave on top and bottom boundary */
+#define OSCILLATION_SCHEDULE 42  /* oscillation schedule, see list in global_pdes.c */
+#define OSCIL_YMAX 0.1       /* defines oscilling beam range */
+#define OSCIL_YMID -0.7       /* defines oscilling beam midpoint */
 #define INITIAL_SHIFT 20.0          /* time shift of initial wave packet (in oscillation periods) */
 #define WAVE_PACKET_SHIFT 200.0     /* time shift between wave packets (in oscillation periods) */
 
-#define OMEGA 0.007        /* frequency of periodic excitation */
-#define OMEGA_B 0.01       /* frequency of periodic excitation */
-#define AMPLITUDE 1.0      /* amplitude of periodic excitation */ 
+#define OMEGA 0.025        /* frequency of periodic excitation */
+#define OMEGA_B 0.025      /* frequency of periodic excitation */
+#define AMPLITUDE 2.5      /* amplitude of periodic excitation */ 
 #define ACHIRP 0.2         /* acceleration coefficient in chirp */
 #define DAMPING 0.0        /* damping of periodic excitation */
-#define COURANT 0.09       /* Courant number in medium B */
+#define COURANT 0.08       /* Courant number in medium B */
 #define COURANTB 0.2       /* Courant number */
 #define GAMMA 0.0          /* damping factor in wave equation */
 #define GAMMAB 1.0e-6         /* damping factor in wave equation */
@@ -156,9 +152,9 @@
 /* For similar wave forms, COURANT^2*GAMMA should be kept constant */
 
 #define ADD_OSCILLATING_SOURCE 0        /* set to 1 to add an oscillating wave source */
-#define OSCILLATING_SOURCE_PERIOD 12    /* period of oscillating source */
+#define OSCILLATING_SOURCE_PERIOD 12.5  /* period of oscillating source */
 #define ALTERNATE_OSCILLATING_SOURCE 1  /* set to 1 to alternate sign of oscillating source */
-#define MAX_PULSING_TIME 23           /* max time for adding pulses */
+#define MAX_PULSING_TIME 3000             /* max time for adding pulses */
 
 #define ADD_WAVE_PACKET_SOURCES 0       /* set to 1 to add several sources emitting wave packets */
 #define WAVE_PACKET_SOURCE_TYPE 1       /* type of wave packet sources */
@@ -167,17 +163,17 @@
 
 /* Boundary conditions, see list in global_pdes.c  */
 
-#define B_COND 4
+#define B_COND 2
 #define BC_NEUMANN 1        /* set to 1 to use Neumann boundary conditions on domain */
 
 #define PRECOMPUTE_BC 0     /* set to 1 to compute neighbours for Laplacian in advance */
 
 /* Parameters for length and speed of simulation */
 
-#define NSTEPS 2600         /* number of frames of movie */
-#define NVID 10             /* number of iterations between images displayed on screen */
+#define NSTEPS 2700         /* number of frames of movie */
+#define NVID 14             /* number of iterations between images displayed on screen */
 #define NSEG 200            /* number of segments of boundary */
-#define INITIAL_TIME 0      /* time after which to start saving frames */
+#define INITIAL_TIME 200    /* time after which to start saving frames */
 #define BOUNDARY_WIDTH 2    /* width of billiard boundary */
 #define PRINT_SPEED 0       /* set to 1 to print speed of moving source */
 
@@ -192,9 +188,9 @@
 
 /* Parameters of initial condition */
 
-#define INITIAL_AMP 1.0              /* amplitude of initial condition */
-#define INITIAL_VARIANCE 0.001  /* variance of initial condition */
-#define INITIAL_WAVELENGTH  0.007  /* wavelength of initial condition */
+#define INITIAL_AMP 1.5            /* amplitude of initial condition */
+#define INITIAL_VARIANCE 0.0003    /* variance of initial condition */
+#define INITIAL_WAVELENGTH  0.01   /* wavelength of initial condition */
 
 /* Plot type, see list in global_pdes.c  */
 
@@ -227,27 +223,27 @@
 #define REP_PROJ_3D 1       /* projection on plane orthogonal to observer line of sight */
 
 #define ROTATE_VIEW 0       /* set to 1 to rotate position of observer */
-#define ROTATE_ANGLE -360.0  /* total angle of rotation during simulation */
+#define ROTATE_ANGLE 360.0  /* total angle of rotation during simulation */
 
 /* Color schemes */
 
-#define COLOR_PALETTE 17       /* Color palette, see list in global_pdes.c  */
+#define COLOR_PALETTE 11       /* Color palette, see list in global_pdes.c  */
 #define COLOR_PALETTE_B 13     /* Color palette, see list in global_pdes.c  */
 
 #define BLACK 1          /* background */
 
 #define COLOR_SCHEME 3   /* choice of color scheme, see list in global_pdes.c  */
 
-#define SCALE 0          /* set to 1 to adjust color scheme to variance of field */
-#define SLOPE 1.0        /* sensitivity of color on wave amplitude */
-#define COLOR_RANGE 1.0    /* max range of color (default: 1.0) */
-#define VSCALE_AMPLITUDE 1.0   /* additional scaling factor for color scheme P_3D_AMPLITUDE */
-#define VSHIFT_AMPLITUDE -0.0   /* additional shift for wave amplitude */
+#define SCALE 0           /* set to 1 to adjust color scheme to variance of field */
+#define SLOPE 1.0         /* sensitivity of color on wave amplitude */
+#define COLOR_RANGE 0.9    /* max range of color (default: 1.0) */
+#define VSHIFT_AMPLITUDE -0.2    /* additional shift for wave amplitude */
+#define VSCALE_AMPLITUDE 1.0     /* additional scaling factor for wave amplitude */
 #define VSCALE_ENERGY 0.75      /* additional scaling factor for color scheme P_3D_ENERGY */
 #define PHASE_FACTOR 20.0      /* factor in computation of phase in color scheme P_3D_PHASE */
 #define PHASE_SHIFT 0.0     /* shift of phase in color scheme P_3D_PHASE */
 #define ATTENUATION 0.0     /* exponential attenuation coefficient of contrast with time */
-#define E_SCALE 150.0       /* scaling factor for energy representation */
+#define E_SCALE 100.0       /* scaling factor for energy representation */
 #define LOG_SCALE 1.5       /* scaling factor for energy log representation */
 #define LOG_SHIFT 0.25      /* shift of colors on log scale */
 #define LOG_ENERGY_FLOOR -10.0    /* floor value for log of (total) energy */
@@ -278,9 +274,9 @@
 #define MAZE_XSHIFT 0.0     /* horizontal shift of maze */
 #define MAZE_WIDTH 0.02     /* half width of maze walls */
 
-#define DRAW_COLOR_SCHEME 0       /* set to 1 to plot the color scheme */
-#define COLORBAR_RANGE 2.0        /* scale of color scheme bar */
-#define COLORBAR_RANGE_B 8.0      /* scale of color scheme bar for 2nd part */
+#define DRAW_COLOR_SCHEME 1       /* set to 1 to plot the color scheme */
+#define COLORBAR_RANGE 2.5        /* scale of color scheme bar */
+#define COLORBAR_RANGE_B 2.0      /* scale of color scheme bar for 2nd part */
 #define ROTATE_COLOR_SCHEME 0     /* set to 1 to draw color scheme horizontally */
 
 #define SAVE_TIME_SERIES 0      /* set to 1 to save wave time series at a point */
@@ -301,15 +297,16 @@
 #define HRES 1          /* dummy, only used by rde.c */
 #define SHADE_2D 0       /* set to 1 to add pseudo-3d shading effect */ 
 #define SHADE_SCALE_2D 0.05  /* lower value increases sensitivity of shading */
-#define N_SOURCES 4                     /* number of sources, for option draw_sources */
+#define N_SOURCES 1                     /* number of sources, for option draw_sources */
 #define ALTERNATE_SOURCE_PHASES 0       /* set to 1 to alternate initial phases of sources */
 #define XYIN_INITIALISED (B_DOMAIN == D_IMAGE)
 /* end of constants only used by sub_wave and sub_maze */
 
 
 /* For debugging purposes only */
-#define FLOOR 1         /* set to 1 to limit wave amplitude to VMAX */
-#define VMAX 10.0       /* max value of wave amplitude */
+#define FLOOR 0         /* set to 1 to limit wave amplitude to VMAX */
+#define FLOOR_NEUMANN 0 /* set to 1 to limit wave amplitude to VMAX with Neumann bc */
+#define VMAX 20.0       /* max value of wave amplitude */
 
 /* Parameters controlling 3D projection */
 
@@ -320,11 +317,11 @@ double light[3] = {0.816496581, -0.40824829, 0.40824829};      /* vector of "lig
 double observer[3] = {8.0, 6.0, 6.0};    /* location of observer for REP_PROJ_3D representation */ 
 int reset_view = 0;         /* switch to reset 3D view parameters (for option ROTATE_VIEW) */
 
-#define Z_SCALING_FACTOR 0.07    /* overall scaling factor of z axis for REP_PROJ_3D representation */
+#define Z_SCALING_FACTOR 0.1    /* overall scaling factor of z axis for REP_PROJ_3D representation */
 #define XY_SCALING_FACTOR 1.8   /* overall scaling factor for on-screen (x,y) coordinates after projection */
 #define ZMAX_FACTOR 1.0         /* max value of z coordinate for REP_PROJ_3D representation */
-#define XSHIFT_3D 0.2           /* overall x shift for REP_PROJ_3D representation */
-#define YSHIFT_3D 0.6         /* overall y shift for REP_PROJ_3D representation */
+#define XSHIFT_3D -0.1           /* overall x shift for REP_PROJ_3D representation */
+#define YSHIFT_3D 0.1         /* overall y shift for REP_PROJ_3D representation */
 
 
 #define BEAM_BC ((OSCILLATION_SCHEDULE == OSC_BEAM_SINE)||(OSCILLATION_SCHEDULE == OSC_BEAM_SINE_DECREASING)||(OSCILLATION_SCHEDULE == OSC_BEAM_SINE_TWOPERIODS)||(OSCILLATION_SCHEDULE == OSC_BEAM_SINE_CHIRP))
@@ -602,7 +599,7 @@ void evolve_wave_half(double phi_in[NX*NY], double psi_in[NX*NY], double phi_out
 /* phi is value of field at time t, psi at time t-1 */
 /* this version of the function has been rewritten in order to minimize the number of if-branches */
 {
-    int i, j, k, iplus, iminus, jplus, jminus, jtop, jbot, nc = 0;
+    int i, j, k, iplus, iminus, jplus, jminus, jtop, jbot, nc = 0, jmid;
     double delta, x, y, c, cc, gamma;
     static long time = 0;
     static short int first = 1;
@@ -617,9 +614,35 @@ void evolve_wave_half(double phi_in[NX*NY], double psi_in[NX*NY], double phi_out
         first = 0;
     }
     
-    #pragma omp parallel for private(i,j,iplus,iminus,jplus,jminus,delta,x,y)
     /* evolution in the bulk */
-    for (i=1; i<NX-1; i++){
+    if (COMPARISON)
+        {
+            jmid = NY/2;
+            #pragma omp parallel for private(i,j,delta,x,y)
+            for (i=1; i<NX-1; i++){
+                for (j=1; j<jmid-1; j++){
+                    x = phi_in[i*NY+j];
+                    y = psi_in[i*NY+j];
+                
+                    /* discretized Laplacian */
+                    delta = phi_in[(i+1)*NY+j] + phi_in[(i-1)*NY+j] + phi_in[i*NY+j+1] + phi_in[i*NY+j-1] - 4.0*x;
+
+                    /* evolve phi */
+                    phi_out[i*NY+j] = -y + 2*x + tcc[i*NY+j]*delta - KAPPA*x - tgamma[i*NY+j]*(x-y);
+                }
+                for (j=jmid+1; j<NY-1; j++){
+                    x = phi_in[i*NY+j];
+                    y = psi_in[i*NY+j];
+                
+                    /* discretized Laplacian */
+                    delta = phi_in[(i+1)*NY+j] + phi_in[(i-1)*NY+j] + phi_in[i*NY+j+1] + phi_in[i*NY+j-1] - 4.0*x;
+                    
+                    /* evolve phi */
+                    phi_out[i*NY+j] = -y + 2*x + tcc[i*NY+j]*delta - KAPPA*x - tgamma[i*NY+j]*(x-y);
+                }
+            }
+        }
+    else for (i=1; i<NX-1; i++){
         for (j=1; j<NY-1; j++){
             if ((TWOSPEEDS)||(xy_in[i*NY+j] > 0)){
                 x = phi_in[i*NY+j];
@@ -636,12 +659,18 @@ void evolve_wave_half(double phi_in[NX*NY], double psi_in[NX*NY], double phi_out
     
     if (BC_NEUMANN)
     {
-         #pragma omp parallel for private(nc,k)
+        #pragma omp parallel for private(nc,k)
         for (nc= 0; nc < n_neumann_points; nc++) if (neumann_bc[nc].active)
         {
             k = neumann_bc[nc].k;
             phi_out[k] = neumann_bc[nc].nx*phi_in[neumann_bc[nc].nbk1];
             phi_out[k] += neumann_bc[nc].ny*phi_in[neumann_bc[nc].nbk2];
+            
+            if (FLOOR_NEUMANN)
+            {
+                if (phi_out[k] > VMAX) phi_out[k] = VMAX;
+                if (phi_out[k] < -VMAX) phi_out[k] = -VMAX;
+            }
         }
     }
        
@@ -735,7 +764,7 @@ void evolve_wave_half(double phi_in[NX*NY], double psi_in[NX*NY], double phi_out
     }
     
     /* top boundary */
-    if (COMPARISON) jbot = NY/2;
+    if (COMPARISON) jbot = jmid;
     else jbot = 0;
     for (i=0; i<NX; i++){
         if ((TWOSPEEDS)||(xy_in[i*NY+NY-1] != 0)){
@@ -803,7 +832,7 @@ void evolve_wave_half(double phi_in[NX*NY], double psi_in[NX*NY], double phi_out
     }
     
     /* bottom boundary */
-    if (COMPARISON) jtop = NY/2-1;
+    if (COMPARISON) jtop = jmid-1;
     else jtop = NY-1;
     for (i=0; i<NX; i++){
         if ((TWOSPEEDS)||(xy_in[i*NY] != 0)){
@@ -1012,6 +1041,8 @@ void evolve_wave(double phi[NX*NY], double psi[NX*NY], double tmp[NX*NY], short 
 /* time step of field evolution */
 /* phi is value of field at time t, psi at time t-1 */
 {
+    int i, j;
+    
     if (PRECOMPUTE_BC)
     {
 //         evolve_wave_half_new(phi, psi, phi_tmp, psi_tmp, xy_in, tc, tcc, tgamma, laplace);
@@ -1028,6 +1059,24 @@ void evolve_wave(double phi[NX*NY], double psi[NX*NY], double tmp[NX*NY], short 
         evolve_wave_half(tmp, phi, psi, xy_in, tc, tcc, tgamma, neumann_bc);
         evolve_wave_half(psi, tmp, phi, xy_in, tc, tcc, tgamma, neumann_bc);
     }
+    
+    /* TEST */
+//     if (FLOOR_AXIS)
+//     {
+//         j = NY/2 + 1;
+//         for (i=0; i<NX/2 - 100; i++){
+//             if (phi[i*NY+j] > VMAX) phi[i*NY+j] = VMAX;
+//             if (phi[i*NY+j] < -VMAX) phi[i*NY+j] = -VMAX;
+//             if (psi[i*NY+j] > VMAX) psi[i*NY+j] = VMAX;
+//             if (psi[i*NY+j] < -VMAX) psi[i*NY+j] = -VMAX;
+//         }
+//         for (i=NX/2 + 100; i < NX; i++){
+//             if (phi[i*NY+j] > VMAX) phi[i*NY+j] = VMAX;
+//             if (phi[i*NY+j] < -VMAX) phi[i*NY+j] = -VMAX;
+//             if (psi[i*NY+j] > VMAX) psi[i*NY+j] = VMAX;
+//             if (psi[i*NY+j] < -VMAX) psi[i*NY+j] = -VMAX;
+//         }
+//     }
 }
 
 
@@ -1112,9 +1161,13 @@ void animation()
             ncircles = init_circle_config_pattern(circles, CIRCLE_PATTERN);
         else if (B_DOMAIN == D_POLYGONS) ncircles = init_polygon_config_pattern(polygons, CIRCLE_PATTERN);
         
-        if ((B_DOMAIN_B == D_CIRCLES)||(B_DOMAIN_B == D_CIRCLES_IN_RECT)||(B_DOMAIN_B == D_CIRCLES_NEUMANN))
+        if (CIRCLE_PATTERN_B != CIRCLE_PATTERN)
+        {
+            if ((B_DOMAIN_B == D_CIRCLES)||(B_DOMAIN_B == D_CIRCLES_IN_RECT)||(B_DOMAIN_B == D_CIRCLES_NEUMANN))
             ncircles_b = init_circle_config_pattern(circles_b, CIRCLE_PATTERN_B);
-        else if (B_DOMAIN_B == D_POLYGONS) ncircles_b = init_polygon_config_pattern(polygons_b, CIRCLE_PATTERN_B);
+            else if (B_DOMAIN_B == D_POLYGONS) ncircles_b = init_polygon_config_pattern(polygons_b, CIRCLE_PATTERN_B);
+        }
+        else ncircles_b = 0;
         /* TO DO: adapt to different polygon patterns */
     }
     else
@@ -1220,7 +1273,7 @@ void animation()
     
     /* initialize Neumann boundary data */
     if (BC_NEUMANN) 
-        n_neumann_points = init_neumann_bc_flat(xy_in, neumann_bc, circles, COMPARISON);
+        n_neumann_points = init_neumann_bc_flat(xy_in, neumann_bc, circles, polyline, COMPARISON);
     
     /* initialze potential to add to z coordinate */ 
     if (ADD_POTENTIAL)
@@ -1294,14 +1347,10 @@ void animation()
         if (DRAW_COLOR_SCHEME) draw_color_bar_palette(CPLOT, COLORBAR_RANGE, COLOR_PALETTE, fade, fade_value); 
         
         /* add oscillating waves */
-        for (source = 0; source < N_SOURCES; source++)
-        {
-            wave_source_x[source] = (2.0*(double)source - 1.0)*LAMBDA;
-            wave_source_y[source] = 0.0;
-            source_amp[source] = INITIAL_AMP;
-        }
+        wave_source_x[0] = -1.25;
+        wave_source_y[0] = 0.0;
+        source_amp[0] = INITIAL_AMP;
         source_periods[0] = OSCILLATING_SOURCE_PERIOD;
-        source_periods[1] = OSCILLATING_SOURCE_PERIOD;
         for (source = 0; source < N_SOURCES; source++)
         {
             dperiod = source_periods[source];
@@ -1314,7 +1363,7 @@ void animation()
                 add_circular_wave_mod(sign[source]*INITIAL_AMP, wave_source_x[source], wave_source_y[source], phi, psi, xy_in);
             }
         }
-
+        
 //         if ((ADD_OSCILLATING_SOURCE)&&(i%OSCILLATING_SOURCE_PERIOD == 1))
 //         {
 //             if (ALTERNATE_OSCILLATING_SOURCE) sign = -sign;

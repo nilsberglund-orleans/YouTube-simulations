@@ -30,6 +30,7 @@
 
 #define C_SQUARE 0          /* square grid of circles */
 #define C_HEX 1             /* hexagonal/triangular grid of circles */
+#define C_HEX_RAND 101      /* randomly displaced hex/triangular grid of circles */
 #define C_RAND_DISPLACED 2  /* randomly displaced square grid */
 #define C_RAND_PERCOL 3     /* random percolation arrangement */
 #define C_RAND_POISSON 4    /* random Poisson point process */
@@ -90,7 +91,7 @@
 #define S_BOTTOM 110        /* one line at bottom */
 #define S_VERTICAL 111      /* vertical double line */
 #define S_FOUR_VERTICALS 112 /* four vertical double lines */
-#define S_TWO_VERTICALS 113 /* four vertical double lines */
+#define S_TWO_VERTICALS 113 /* two vertical double lines */
 #define S_TWO_DIAGONALS 114 /* two slanted rectangles */
 #define S_TWO_DIAGONALS_ROT 115 /* two slanted rectangles, rotated by 90° */
 #define S_CUP 1             /* segments forming a cup (for increasing gravity) */
@@ -171,6 +172,7 @@
 #define I_SEGMENT_CHARGED 161  /* harmonic interaction between segments and Coulomb interaction between ends*/
 #define I_POLYGON 17           /* harmonic interaction between regular polygons */
 #define I_POLYGON_ALIGN 171    /* harmonic interaction between polygons with an aligning torque */
+#define I_POLYGON_CHARGED_ALIGN 172 /* harmonic interaction between regular polygons and Coulomb force */
 #define I_LJ_SPHERE 20         /* Lennard-Jones interaction on a sphere, redundant with 1 */
 #define I_LJ_DIPOLE_SPHERE 25  /* Lennard-Jones with a dipolar angle dependence on a sphere */
 
@@ -247,6 +249,10 @@
 /* Types of chemical reactions */
 
 #define CHEM_RPS 0      /* rock-paper-scissors reaction */
+#define CHEM_RPSLZ 100  /* rock-paper-scissors-lizard-Spock reaction */
+#define CHEM_RPSLZ_ASYM 101  /* asymmetric rock-paper-scissors-lizard-Spock reaction */
+#define CHEM_TWO_UNDECIDED 102  /* 2-undiceded tournament with 7 species */
+#define CHEM_TWO_UNDECIDED_B 103  /* 2-undiceded tournament with 7 species, cyclic */
 #define CHEM_AAB 1      /* reaction A + A -> B */
 #define CHEM_ABC 2      /* reaction A + B -> C */
 #define CHEM_A2BC 3      /* reaction 2A + B -> C */
@@ -295,6 +301,8 @@
 #define IC_CATALYSIS 4     /* mix of 1 and 2 in left half, only 1 in right half */
 #define IC_LAYERS 5        /* layer of 2 below 1 */
 #define IC_STRIPES 51      /* alternating layers of 1 and 2 */
+#define IC_RD_TYPES_LAYERS 52  /* RD_TYPES different horizontal layers */
+#define IC_RD_TYPES_VLAYERS 53  /* RD_TYPES different vertical layers */
 #define IC_BZ 6            /* initial state for BZ reaction */
 #define IC_SIGNX 7         /* type 1 or 2 depending on sign of x */
 #define IC_SIGNY 71        /* type 1 or 2 depending on sign of y */
@@ -345,6 +353,10 @@
 #define P_RADIUS 23       /* colors depend on particle radius */
 #define P_MOL_ANG_MOMENTUM 24 /* colors depend on angular momentum of cluster */
 #define P_DENSITY 25      /* colors represent local density (weighted average of neighbours */
+#define P_VORONOI_N 26    /* colors represent number of sides of Voronoi cell */
+#define P_VORONOI_AREA 27   /* colors represent area of Voronoi cells */
+#define P_VORONOI_EXC 28   /* colors represent Voronoi cell excentricity */
+#define P_VORONOI_INERTIA 29    /* colors depend on inertial tensor of Voronoi cell */
 
 /* Rotation schedules */
 
@@ -413,6 +425,7 @@
 #define BG_DIRECTION 10     /* background color depends on particle orientation */
 #define BG_POTENTIAL 12     /* potential added to sphere */
 #define BG_DEM 13           /* color given by DEM */
+#define BG_TYPE 14          /* background color depends on predominant type */
 
 /* Obstacle color schemes */
 
@@ -543,6 +556,11 @@ typedef struct
     short int flip;             /* keeps track of which particles in a cluster are flipped by PI */
     int partner_molecule;       /* number of partner molecule */
     int collision;              /* number of collision */
+    t_voronoi_cell *vcell;      /* link to Voronoi cell */
+    short int has_twin;         /* has value 1 if cell has a twin, for periodic b.c. */
+//     t_voronoi_cell *twin_vcell; /* link to twin Voronoi cell */
+    short int ntwins;           /* has value 1 if cell has a twin, for periodic b.c. */
+    t_voronoi_cell *twin_vcell[4]; /* pointer to twin Voronoi cells */
 } t_particle;
 
 typedef struct
@@ -647,11 +665,11 @@ typedef struct
 } t_ofacet;
 
 
-typedef struct 
-{
-    double xc, yc;              /* point in R^2, for Poisson disc generation */
-} t_point;
-
+// typedef struct 
+// {
+//     double xc, yc;              /* point in R^2, for Poisson disc generation */
+// } t_point;
+// 
 typedef struct
 {
     double x1, x2, y1, y2;      /* extremities of segment */
